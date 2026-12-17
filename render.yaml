@@ -1,0 +1,14 @@
+# Blueprint de Render: New > Blueprint > este repositorio. Ver servidor/RENDER.md.
+services:
+  - type: web
+    name: cotizador
+    runtime: docker
+    plan: free
+    region: virginia            # junto a Supabase (us-east-1)
+    healthCheckPath: /api/salud
+    autoDeployTrigger: commit   # cada version nueva en GitHub se publica sola
+    envVars:
+      - key: DATABASE_URL       # Supabase > Connect > Session pooler (se escribe en Render, no va en el codigo)
+        sync: false
+      - key: COTIZADOR_CLAVE    # contraseña para entrar, minimo 10 caracteres
+        sync: false

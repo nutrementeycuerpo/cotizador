@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<title>Cotizador</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-192.png">
+<style>
+  /* Todo color, esquina o espacio sale de estas variables: las cambia Configuración > Apariencia (ver aplicarApariencia). */
+  :root{
+    color-scheme:light;
+    --azul:#1f3a5f;                      /* color principal cuando es texto */
+    --acento:#1f3a5f; --acento-2:#2c5282; --sobre:#fff;    /* color principal cuando es fondo, y lo que va encima */
+    --cab:var(--acento); --cab-texto:var(--sobre); --cab-borde:transparent;
+    --fondo:#f4f6f9; --tarjeta:#fff; --campo:#fff; --sutil:#f8fafc; --borde:#dfe4ea; --borde-2:#c3cfdd; --linea:#eef1f5;
+    --texto:#1d2330; --suave:#667085; --apagado:#98a2b3;
+    --verde:#15803d; --verde-f:#dcfce7; --verde-s:#f0fdf4; --verde-b:#bbf7d0; --verde-m:#86efac; --mejor:#fbfffc;
+    --rojo:#b42318; --rojo-f:#fee4e2; --ambar:#b45309; --ambar-f:#fef3c7;
+    --aviso:#1d2330; --aviso-texto:#fff;
+    --hover:color-mix(in srgb,var(--acento) 7%,var(--campo)); --tinte:color-mix(in srgb,var(--acento) 11%,var(--campo));
+    --foco:color-mix(in srgb,var(--azul) 35%,var(--campo));
+    --radio:4px; --radio-m:3px; --radio-c:3px; --pildora:3px; --esp:1; --zoom:1; --ancho:1280px;
+    --sombra:0 1px 3px rgba(16,24,40,.08),0 6px 18px rgba(16,24,40,.08);
+    --fuente:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  html[data-fondo="puro"]{--fondo:#fff;--sutil:#f7f7f8;--borde:#dcdcdf;--linea:#eeeeef}
+  html[data-fondo="calido"]{--fondo:#f6f1e7;--tarjeta:#fffdf9;--campo:#fffefb;--sutil:#faf5ec;--borde:#e5dccb;--borde-2:#d3c6ae;--linea:#f1eadc;--texto:#2b2620;--suave:#736857}
+  html[data-modo="oscuro"]{
+    color-scheme:dark;
+    --fondo:#10151c; --tarjeta:#1a212b; --campo:#202935; --sutil:#1e2630; --borde:#334050; --borde-2:#4a5a6d; --linea:#28323f;
+    --texto:#e7ecf3; --suave:#a3b0c0; --apagado:#75839a;
+    --verde:#5fd38a; --verde-f:#163a26; --verde-s:#14291f; --verde-b:#24543a; --verde-m:#2f8552; --mejor:#17251f;
+    --rojo:#ff9488; --rojo-f:#4a211e; --ambar:#f5b95f; --ambar-f:#43320f;
+    --aviso:#e7ecf3; --aviso-texto:#141a22;
+    --hover:color-mix(in srgb,var(--acento) 12%,var(--campo)); --tinte:color-mix(in srgb,var(--acento) 14%,var(--campo));
+    --sombra:0 1px 3px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.4);
+  }
+  html[data-modo="oscuro"][data-fondo="puro"]{--fondo:#000;--tarjeta:#121212;--campo:#1c1c1c;--sutil:#181818;--borde:#353535;--borde-2:#505050;--linea:#262626;--texto:#ededed;--suave:#a8a8a8;--apagado:#7c7c7c}
+  html[data-modo="oscuro"][data-fondo="calido"]{--fondo:#171310;--tarjeta:#221d18;--campo:#2b251f;--sutil:#27211b;--borde:#43392f;--borde-2:#5f5244;--linea:#332b23;--texto:#f1e9de;--suave:#b8aa98;--apagado:#8a7c6b}
+  html[data-cabecera="clara"]{--cab:var(--tarjeta);--cab-texto:var(--azul);--cab-borde:var(--borde)}
+  html[data-esquinas="rectas"]{--radio:0px;--radio-m:0px;--radio-c:0px;--pildora:0px}
+  html[data-esquinas="redondas"]{--radio:12px;--radio-m:8px;--radio-c:6px;--pildora:8px}
+  html[data-espacio="compacto"]{--esp:.6}
+  html[data-espacio="amplio"]{--esp:1.45}
+  html[data-ancho="completo"]{--ancho:none}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font-family:var(--fuente);background:var(--fondo);color:var(--texto);font-size:14px;zoom:var(--zoom)}
+  header{background:var(--cab);color:var(--cab-texto);border-bottom:1px solid var(--cab-borde);padding:0 20px;display:flex;align-items:center;gap:24px;position:sticky;top:0;z-index:5}
+  header h1{font-size:17px;margin:0;padding:14px 0;white-space:nowrap}
+  header h1.marca{display:flex;align-items:center;gap:10px;padding:8px 0}
+  header h1.marca img{height:34px}
+  nav{display:flex;gap:4px;overflow-x:auto}
+  nav button{font-family:inherit;background:none;border:0;color:inherit;opacity:.78;padding:16px 12px;font-size:14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  nav button.activo{opacity:1;border-bottom-color:currentColor}
+  main{max-width:var(--ancho);margin:0 auto;padding:20px}
+  .vista{display:none}.vista.activa{display:block}
+  .tarjeta{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio);padding:calc(16px*var(--esp));margin-bottom:calc(16px*var(--esp))}
+  .tarjeta h2{font-size:15px;margin:0 0 12px;color:var(--azul)}
+  .rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:calc(10px*var(--esp))}
+  .dos-col{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (min-width:981px){.dos-col > .col-cot{position:sticky;top:66px;max-height:calc(100vh / var(--zoom) - 80px);overflow:auto;border-radius:var(--radio)}}
+  @media (max-width:980px){.dos-col{grid-template-columns:minmax(0,1fr)}}
+  html.angosto .dos-col{grid-template-columns:minmax(0,1fr)}html.angosto .dos-col > .col-cot{position:static;max-height:none}
+  label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--suave)}
+  input,select,textarea{font:inherit;color:var(--texto);border:1px solid var(--borde);border-radius:var(--radio-m);padding:8px 10px;background:var(--campo);width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--foco);border-color:var(--azul)}
+  textarea{resize:vertical;min-height:60px}
+  button.btn{font:inherit;color:var(--texto);border:1px solid var(--borde);background:var(--campo);border-radius:var(--radio-m);padding:8px 14px;cursor:pointer;white-space:nowrap}
+  button.btn:hover{background:var(--hover)}
+  button.btn.prim{background:var(--acento);border-color:var(--acento);color:var(--sobre)}
+  button.btn.prim:hover{background:var(--acento-2)}
+  button.btn.peligro{color:var(--rojo)}
+  button.chico{padding:4px 9px;font-size:12px}
+  button:disabled{opacity:.55;cursor:wait}
+  .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .crece{flex:1;min-width:160px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:12px;font-weight:600;color:var(--suave);text-align:left;padding:8px 6px;border-bottom:1px solid var(--borde-2);white-space:nowrap}
+  td{padding:calc(7px*var(--esp)) 6px;border-bottom:1px solid var(--linea);vertical-align:middle}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  td input{padding:5px 7px}
+  tr.p-desc td{border-bottom:0;padding-bottom:2px}
+  tr.p-desc td>div{display:flex;gap:6px;align-items:flex-start}
+  tr.p-desc textarea{flex:1;min-height:0;padding:5px 7px;resize:none;overflow:hidden;line-height:1.35}
+  .resultados{max-height:560px;overflow:auto}
+  .prod{display:flex;gap:10px;align-items:center}
+  .prod img{width:44px;height:44px;object-fit:contain;border:1px solid var(--borde);border-radius:var(--radio-c);background:#fff;flex:none}
+  .prod a{color:var(--texto);text-decoration:none}.prod a:hover{text-decoration:underline}
+  .etq{font-size:12px;color:var(--suave)}
+  .etq.verde{color:var(--verde)}.etq.rojo{color:var(--rojo)}.etq.ambar{color:var(--ambar)}
+  .suave{color:var(--suave);font-size:12px}
+  .sug-caja{position:relative}
+  .sug-lista{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--campo);border:1px solid var(--borde);border-radius:var(--radio-m);box-shadow:0 8px 24px rgba(16,24,40,.12);z-index:20;padding:4px 0;display:none;max-height:320px;overflow:auto}
+  .sug-lista.ver{display:block}
+  .sug-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;cursor:pointer}
+  .sug-item:hover,.sug-item.activo{background:var(--hover)}
+  .sug-item b{font-weight:600;color:var(--azul)}
+  .sug-fuente{font-size:11px;color:var(--suave);white-space:nowrap}
+  .atajos{display:flex;gap:4px 12px;flex-wrap:wrap;margin-top:10px}
+  .atajo{font:inherit;font-size:12px;border:0;background:none;padding:0;cursor:pointer;color:var(--azul);text-decoration:underline}
+  .atajo:hover{text-decoration:none}
+  .bloque-cat{border-bottom:1px solid var(--borde);padding:0 0 6px;margin:8px 0}
+  .bloque-cat h3{font-size:12px;margin:2px 0 4px;color:var(--suave)}
+  .tabla-lista td{vertical-align:top}
+  .tabla-lista select{font-size:12px;padding:4px 6px}
+  .enlace{background:none;border:0;color:var(--azul);cursor:pointer;font:inherit;font-size:12px;padding:0;text-decoration:underline}
+  .modal-fondo{position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-fondo[hidden]{display:none}
+  .modal{background:var(--tarjeta);border-radius:calc(var(--radio) + 2px);width:min(980px,100%);max-height:calc(92vh / var(--zoom));display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(16,24,40,.3)}
+  .modal-cab{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--borde)}
+  .modal-cab h2{margin:0;font-size:15px;color:var(--azul)}
+  .mapa-cuerpo{display:grid;grid-template-columns:1fr 300px;min-height:460px}
+  #mapa{min-height:460px;zoom:calc(1 / var(--zoom))}
+  #mapa .leaflet-popup-content-wrapper,#mapa .leaflet-popup-tip{background:var(--tarjeta);color:var(--texto)}
+  #mapa.poniendo{cursor:crosshair}
+  .pin-tienda{width:auto!important;height:auto!important}
+  .pin-tienda span{position:absolute;left:0;bottom:6px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #667085;border-radius:3px;padding:3px 4px;box-shadow:0 1px 3px rgba(0,0,0,.35);font:600 11px/1 system-ui,sans-serif;color:#1d2330;white-space:nowrap}
+  .pin-tienda span::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#667085;border-bottom:0}
+  .pin-tienda img{display:block;height:20px;width:auto}
+  .pin-tienda img.ancho{height:14px}
+  #mapa.lejos .pin-tienda span{padding:2px 3px}
+  #mapa.lejos .pin-tienda img{height:15px}
+  #mapa.lejos .pin-tienda img.ancho{height:9px}
+  #mapa-filtros{padding:8px 12px;border-bottom:1px solid var(--borde);display:grid;gap:5px}
+  #mapa-filtros label{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--texto);cursor:pointer}
+  #mapa-filtros input{width:auto;margin:0;accent-color:var(--azul)}
+  .logo-tienda{display:inline-flex;align-items:center;justify-content:center;width:52px;height:24px;background:#fff;border-radius:3px;flex:none}
+  .logo-tienda img{max-width:48px;max-height:20px}
+  .suc{display:flex;gap:10px;align-items:flex-start}
+  .form-suc{display:grid;gap:6px;width:220px}
+  .mapa-lista{border-left:1px solid var(--borde);overflow:auto;max-height:calc(70vh / var(--zoom))}
+  .suc{padding:10px 12px;border-bottom:1px solid var(--borde);cursor:pointer}
+  .suc:hover,.suc.activa{background:var(--hover)}
+  .suc b{color:var(--azul)}
+  @media (max-width:720px){.mapa-cuerpo{grid-template-columns:1fr}.mapa-lista{border-left:0;max-height:none}.modal{overflow:auto}#mapa{min-height:340px}.modal-cab,.mapa-cuerpo{flex:none}}
+  details.otros{margin-top:8px;border-top:1px dashed var(--borde);padding-top:6px}
+  details.otros summary{cursor:pointer;color:var(--suave);font-size:12px;padding:4px 0}
+  details.otros tr{opacity:.8}
+  .tachado{text-decoration:line-through;color:var(--suave);font-size:12px}
+  .totales{margin-left:auto;max-width:320px}
+  .totales div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
+  .totales .gran{font-size:18px;font-weight:700;color:var(--azul);border-top:2px solid var(--azul);margin-top:4px;padding-top:8px}
+  .vacio{color:var(--suave);text-align:center;padding:24px}
+  #aviso{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--aviso);color:var(--aviso-texto);padding:10px 18px;border-radius:var(--radio-m);opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;max-width:90vw}
+  #aviso.ver{opacity:1}
+  .cargando{display:inline-block;width:14px;height:14px;border:2px solid var(--borde);border-top-color:var(--azul);border-radius:50%;animation:g 0.8s linear infinite;vertical-align:-2px}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .logo-prev{max-height:60px;max-width:180px;border:1px solid var(--borde);border-radius:var(--radio-c);padding:4px;background:#fff}
+  /* ---------- buscador ---------- */
+  .buscador{padding:0;overflow:visible}
+  .pestanas{display:flex;gap:2px;scrollbar-width:none;border-bottom:1px solid var(--borde);padding:4px 8px 0;overflow-x:auto}
+  .pestana{font:inherit;font-size:13px;background:none;border:0;border-bottom:2px solid transparent;padding:10px 11px;flex:none;cursor:pointer;color:var(--suave);white-space:nowrap}
+  .pestana:hover{color:var(--azul)}
+  .pestana.activa{color:var(--azul);border-bottom-color:var(--azul);font-weight:600}
+  .panel{padding:calc(16px*var(--esp))}
+  .ayuda-panel{margin:0 0 12px;color:var(--suave);font-size:13px;line-height:1.45}
+  .caja-busqueda{position:relative;display:flex;gap:8px;align-items:center}
+  .caja-busqueda input{padding:10px 12px;font-size:16px;border-radius:var(--radio);border-width:1.5px}
+  button.grande{padding:12px 18px;font-size:15px;font-weight:600;border-radius:var(--radio)}
+  .tiendas-fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .etiqueta-fila{font-size:12px;color:var(--suave);font-weight:600}
+  .chips-tiendas{display:flex;gap:6px 16px;flex-wrap:wrap}
+  .chip-tienda{display:inline-flex;flex-direction:row;align-items:center;gap:5px;font-size:13px;color:var(--texto);cursor:pointer;user-select:none}
+  .chip-tienda input{width:auto;margin:0;accent-color:var(--azul)}
+  .chip-tienda:has(input:not(:checked)){color:var(--suave)}
+  .chip-tienda .estado{font-size:12px;color:var(--suave)}
+  .chip-tienda .estado.mal{color:var(--rojo)}
+  .barra-res{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 6px;padding-top:12px;border-top:1px solid var(--borde)}
+  .segmentado{display:inline-flex;border:1px solid var(--borde);border-radius:var(--radio-m);overflow:hidden;flex:none}
+  .segmentado button{font:inherit;font-size:12px;border:0;background:var(--campo);padding:7px 11px;cursor:pointer;color:var(--suave)}
+  .segmentado button+button{border-left:1px solid var(--borde)}
+  .segmentado button.activo{background:var(--acento);color:var(--sobre)}
+  .barra-res input{padding:7px 10px;font-size:13px}
+  .resultados{max-height:none}
+  #resultados{max-height:640px;overflow:auto;margin:0 -4px;padding:0 4px}
+  .resumen{margin:8px 0;font-size:13px;line-height:1.45}
+  .res{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:calc(10px*var(--esp)) 0;border-top:1px solid var(--borde)}
+  .res .foto{width:56px;height:56px;border:1px solid var(--borde);background:var(--sutil);overflow:hidden}
+  .res .foto img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .res-nombre{font-weight:600;font-size:13.5px;line-height:1.3;color:var(--texto);text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  a.res-nombre:hover{color:var(--azul);text-decoration:underline}
+  .res-meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px;font-size:12px;color:var(--suave)}
+  .tag-tienda{font-weight:600;color:var(--texto)}
+  .sello{font-weight:600;color:var(--verde)}
+  .res-der{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right}
+  .res-precio{font-size:17px;font-weight:700;color:var(--texto);white-space:nowrap}
+  .res-unidad{font-size:12px;color:var(--suave);white-space:nowrap}
+  .res.mejor .res-unidad{color:var(--verde);font-weight:600}
+  .btn-agregar{font:inherit;font-size:13px;font-weight:600;border:0;border-radius:var(--radio-m);padding:7px 12px;background:var(--acento);color:var(--sobre);cursor:pointer;white-space:nowrap}
+  .btn-agregar:hover{background:var(--acento-2)}
+  .btn-agregar.listo{background:#15803d;color:#fff}
+  @media (max-width:560px){.res{grid-template-columns:44px minmax(0,1fr)}.res .foto{width:44px;height:44px}.res-der{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}}
+  .cambios-dia{padding:12px 16px}
+  .cambios-dia .fila{justify-content:space-between;align-items:flex-start}
+  .cambios-dia ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+  .cambios-dia li{display:flex;gap:10px;justify-content:space-between;font-size:13px}
+  .cambios-dia li b{white-space:nowrap}
+  .barra-color{margin-top:12px;border:1px solid var(--borde);border-radius:var(--radio);padding:8px 10px;background:var(--sutil)}
+  .barra-color .linea{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .barra-color input{width:auto;flex:1;min-width:170px;max-width:280px;padding:6px 9px;font-size:13px}
+  .muestra{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid rgba(16,24,40,.25);flex:none;vertical-align:-3px}
+  .paleta{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin-top:8px}
+  .paleta button{font:inherit;font-size:12.5px;display:flex;align-items:center;gap:7px;text-align:left;border:1.5px solid var(--borde);background:var(--campo);border-radius:var(--radio-m);padding:6px 8px;cursor:pointer;color:var(--texto)}
+  .paleta button:hover,.paleta button.activo{border-color:var(--azul);background:var(--hover)}
+  .paleta .muestra{width:22px;height:22px;border-radius:var(--radio-c)}
+  .bienvenida{padding:14px 0 0;color:var(--suave);font-size:13px}
+  .cargando-tiendas{display:flex;align-items:center;gap:8px;justify-content:center;padding:28px;color:var(--suave)}
+  #partidas tr.nueva td{animation:brillo 1.8s ease-out}
+  @keyframes brillo{from{background:var(--ambar-f)}to{background:transparent}}
+  @media (prefers-reduced-motion:reduce){#partidas tr.nueva td{animation:none}}
+  .qr{width:180px;height:180px;display:block;margin:12px 0;border:1px solid var(--borde)}
+  .corto,#barra-cot{display:none}
+  /* Teléfono: menú abajo, tablas como renglones y campos de 16px (con menos, iPhone acerca la pantalla al escribir). */
+  @media (max-width:720px){
+    .largo{display:none}.corto{display:inline}
+    header{padding:0 14px;padding-top:env(safe-area-inset-top)}
+    nav{position:fixed;left:0;right:0;bottom:0;z-index:25;gap:0;overflow:visible;background:var(--cab);border-top:1px solid var(--cab-borde);padding-bottom:env(safe-area-inset-bottom)}
+    nav button{flex:1;padding:15px 2px;font-size:13px;border-bottom:0;border-top:3px solid transparent}
+    nav button.activo{border-top-color:currentColor;font-weight:600}
+    main{padding:12px 12px calc(130px + env(safe-area-inset-bottom))}
+    .tarjeta{padding:14px}
+    input,select,textarea,.barra-color input{font-size:16px}
+    input[type=number]{appearance:textfield;-moz-appearance:textfield}
+    input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
+    button.btn{padding:11px 14px}button.chico{padding:8px 11px;font-size:13px}.btn-agregar{padding:11px 16px}
+    .resultados,#resultados{max-height:none!important;overflow:visible}
+    .res-der>div:first-child{text-align:left}
+    input[type=file]{min-width:0}#logo{width:100%!important}
+    #aviso{bottom:calc(120px + env(safe-area-inset-bottom));width:max-content;max-width:88vw}
+    .modal-fondo{z-index:40}
+    #barra-cot.hay{display:flex;position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));z-index:24;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:var(--tarjeta);border-top:1px solid var(--borde-2)}
+    .t-movil,.t-movil tbody{display:block}.t-movil thead{display:none}
+    .t-movil tr{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linea)}
+    .t-movil td{display:block;width:auto!important;border:0;padding:0;text-align:left}
+    .t-movil td:empty{display:none}.t-movil td.todo{flex:1 1 100%}.t-movil td.todo .fila{justify-content:flex-start!important;flex-wrap:wrap!important}
+    .t-movil td[data-t]{flex:1 1 28%}.t-movil td[data-t]::before{content:attr(data-t);display:block;font-size:12px;color:var(--suave)}
+  }
+  /* ---------- recuadros (Configuración > Apariencia) ---------- */
+  html[data-recuadros="sombra"] .tarjeta{border-color:transparent;box-shadow:var(--sombra)}
+  html[data-recuadros="plano"] .tarjeta{border-color:transparent}
+  html[data-recuadros="plano"][data-fondo="puro"] .tarjeta{background:var(--sutil)}
+  html[data-recuadros="marcado"] .tarjeta{border:2px solid var(--azul)}
+  html[data-recuadros="marcado"] .res{border-top:2px solid var(--borde-2)}
+  html[data-fotos="no"] .res .foto,html[data-fotos="no"] .prod img{display:none}
+  html[data-fotos="no"] .res{grid-template-columns:minmax(0,1fr) auto}
+  @media (max-width:560px){html[data-fotos="no"] .res{grid-template-columns:minmax(0,1fr)}}
+  /* ---------- pantalla de apariencia ---------- */
+  .ap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:20px;align-items:start}
+  @media (max-width:900px){.ap{grid-template-columns:minmax(0,1fr)}}
+  html.angosto .ap{grid-template-columns:minmax(0,1fr)}
+  .ap-fila{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--linea)}
+  .ap-fila>b{font-size:13px;font-weight:600}
+  @media (max-width:560px){.ap-fila{grid-template-columns:1fr}}
+  .ap .segmentado{flex-wrap:wrap;max-width:100%}
+  .ap-temas{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:4px 0 12px}
+  .ap-tema{font:inherit;font-size:12.5px;color:var(--texto);background:var(--campo);border:1.5px solid var(--borde);border-radius:var(--radio-m);padding:6px;cursor:pointer;text-align:left}
+  .ap-tema:hover,.ap-tema.activo{border-color:var(--azul)}
+  .ap-tema.activo{font-weight:700;box-shadow:inset 0 0 0 1px var(--azul)}
+  .ap-mini{display:block;height:26px;overflow:hidden;margin-bottom:5px;border:1px solid var(--borde)}
+  .ap-mini i{display:block;height:10px}
+  .ap-colores{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .ap-color{width:26px;height:26px;border-radius:var(--radio-c);border:2px solid var(--tarjeta);outline:1.5px solid var(--borde);cursor:pointer;padding:0}
+  .ap-color.activo{outline:3px solid var(--azul)}
+  .ap input[type=color]{width:44px;height:30px;padding:2px;cursor:pointer}
+  .ap input[type=range]{padding:0;border:0;background:none;accent-color:var(--azul);flex:1;min-width:120px;max-width:260px}
+  .ap select{width:auto;max-width:100%}
+  .ap button:focus-visible{outline:3px solid var(--azul);outline-offset:1px}
+  .ap-muestra{position:sticky;top:66px;background:var(--fondo);border:1px solid var(--borde);border-radius:var(--radio);padding:12px}
+  .ap-muestra .tarjeta{margin-bottom:0}
+</style>
+<script>
+// ---------- apariencia ----------
+// Va aquí arriba para pintar ya con el estilo elegido (copia en localStorage). Lo que manda es config.apariencia.
+const AP_BASE = {modo: 'claro', color: '#1f3a5f', fondo: 'normal', cabecera: 'color', fuente: 'sistema', tamano: 100,
+  recuadros: 'borde', esquinas: 'suaves', espacio: 'normal', ancho: 'centrado', fotos: 'si', pdf: 'original', pdfColor: '#1f3a5f'};
+const AP_OPCIONES = {
+  modo: {claro: 'Claro', oscuro: 'Oscuro', auto: 'Como Windows'},
+  fondo: {normal: 'Normal', puro: 'Blanco / negro', calido: 'Cálido'},
+  cabecera: {color: 'De color', clara: 'Discreta'},
+  recuadros: {borde: 'Con borde', sombra: 'Con sombra', plano: 'Planos', marcado: 'Marcados'},
+  esquinas: {rectas: 'Rectas', suaves: 'Suaves', redondas: 'Redondas'},
+  espacio: {compacto: 'Compacto', normal: 'Normal', amplio: 'Amplio'},
+  ancho: {centrado: 'Centrado', completo: 'Toda la pantalla'},
+  fotos: {si: 'Mostrar', no: 'Ocultar'},
+  pdf: {original: 'Azul original', igual: 'Igual que el programa', otro: 'Otro color'},
+};
+// Solo fuentes que ya trae Windows: no se descarga nada y sirve sin internet.
+const AP_FUENTES = {
+  sistema: ['Segoe UI', 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'],
+  calibri: ['Calibri', 'Calibri,Carlito,"Segoe UI",sans-serif'],
+  verdana: ['Verdana', 'Verdana,Geneva,sans-serif'],
+  trebuchet: ['Trebuchet', '"Trebuchet MS","Segoe UI",sans-serif'],
+  arial: ['Arial', 'Arial,Helvetica,sans-serif'],
+  georgia: ['Georgia', 'Georgia,"Times New Roman",serif'],
+  consolas: ['Consolas', 'Consolas,"Courier New",monospace'],
+};
+const esHex = v => /^#[0-9a-f]{6}$/i.test(v);
+function leerApariencia(texto){
+  let g = {}; try{ g = JSON.parse(texto || '{}') || {}; }catch{}
+  const ap = {...AP_BASE};
+  for(const k in AP_OPCIONES) if(Object.hasOwn(AP_OPCIONES[k], g[k])) ap[k] = g[k];
+  if(Object.hasOwn(AP_FUENTES, g.fuente)) ap.fuente = g.fuente;
+  if(esHex(g.color)) ap.color = g.color.toLowerCase();
+  if(esHex(g.pdfColor)) ap.pdfColor = g.pdfColor.toLowerCase();
+  if(g.tamano >= 80 && g.tamano <= 150) ap.tamano = Math.round(g.tamano);
+  return ap;
+}
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mezclar = (a, b, t) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const luz = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const contraste = (a, b) => { const x = luz(a), y = luz(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+// Aclara u oscurece el color lo justo para que se lea sobre ese fondo.
+function legible(color, fondo, minimo){
+  const hacia = luz(fondo) > .35 ? '#000000' : '#ffffff';
+  for(let t = 0; t < 1; t += .04){ const c = mezclar(color, hacia, t); if(contraste(c, fondo) >= minimo) return c; }
+  return hacia;
+}
+const OSCURO_WINDOWS = matchMedia('(prefers-color-scheme: dark)');
+let AP = AP_BASE;
+function aplicarApariencia(ap){
+  AP = ap;
+  const r = document.documentElement, oscuro = ap.modo === 'oscuro' || (ap.modo === 'auto' && OSCURO_WINDOWS.matches);
+  r.dataset.modo = oscuro ? 'oscuro' : 'claro';
+  for(const k of ['fondo', 'cabecera', 'recuadros', 'esquinas', 'espacio', 'ancho', 'fotos']) r.dataset[k] = ap[k];
+  let tarjeta = getComputedStyle(r).getPropertyValue('--tarjeta').trim();
+  if(tarjeta.length === 4) tarjeta = '#' + [...tarjeta.slice(1)].map(c => c + c).join('');
+  const acento = legible(ap.color, tarjeta, oscuro ? 2 : 1.25);
+  const sobre = contraste(acento, '#ffffff') >= 4 || contraste(acento, '#ffffff') >= contraste(acento, '#14181f') ? '#ffffff' : '#14181f';
+  const pon = {'--acento': acento, '--acento-2': mezclar(acento, '#ffffff', .16), '--sobre': sobre,
+    '--azul': legible(ap.color, tarjeta, oscuro ? 6.5 : 5.5), '--zoom': ap.tamano / 100, '--fuente': AP_FUENTES[ap.fuente][1]};
+  for(const k in pon) r.style.setProperty(k, pon[k]);
+  document.querySelector('meta[name=theme-color]').content = ap.cabecera === 'clara' ? tarjeta : acento;
+  medirAncho();
+}
+// Con letra grande caben menos cosas: se pasa a una columna antes que el @media.
+function medirAncho(){ document.documentElement.classList.toggle('angosto', innerWidth / (AP.tamano / 100) <= 980); }
+addEventListener('resize', medirAncho);
+OSCURO_WINDOWS.addEventListener('change', () => aplicarApariencia(AP));
+aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
+</script>
+</head>
+<body>
+<header>
+  <h1 class="marca"><img src="logo.png" alt="">Cotizador</h1>
+  <nav>
+    <button data-vista="cotizar" class="activo"><span class="largo">Nueva cotización</span><span class="corto">Cotizar</span></button>
+    <button data-vista="cotizaciones">Cotizaciones</button>
+    <button data-vista="catalogo"><span class="largo">Catálogo y precios</span><span class="corto">Catálogo</span></button>
+    <button data-vista="config"><span class="largo">Configuración</span><span class="corto">Ajustes</span></button>
+  </nav>
+</header>
+
+<main>
+<div id="cambios-dia"></div>
+<!-- ======================= COTIZAR ======================= -->
+<section id="cotizar" class="vista activa">
+  <div class="tarjeta">
+    <div class="fila" style="justify-content:space-between">
+      <h2 id="titulo-cot" style="margin:0">Nueva cotización</h2>
+      <div class="fila">
+        <span id="folio-cot" class="etq" hidden></span>
+        <select id="estado-cot" style="width:auto">
+          <option value="borrador">Borrador</option><option value="enviada">Enviada</option>
+          <option value="aceptada">Aceptada</option><option value="rechazada">Rechazada</option>
+        </select>
+        <button class="btn" onclick="nuevaCotizacion()">Limpiar</button>
+      </div>
+    </div>
+    <div class="rejilla" style="margin-top:12px">
+      <label>Cliente<input id="c-nombre" placeholder="Nombre del cliente"></label>
+      <label>Teléfono<input id="c-tel"></label>
+      <label>Correo<input id="c-correo"></label>
+      <label>Dirección / ubicación de la obra<input id="c-dir"></label>
+    </div>
+    <label style="margin-top:10px">Trabajo a realizar<input id="c-obra" placeholder="Ej. Remodelación de baño de 2×3 m: piso, azulejo y muebles"></label>
+  </div>
+
+  <div class="dos-col">
+    <!-- Buscador -->
+    <div class="tarjeta buscador">
+      <div class="pestanas" role="tablist">
+        <button class="pestana activa" data-p="tiendas" role="tab">Tiendas</button>
+        <button class="pestana" data-p="lista" role="tab">Lista de materiales</button>
+        <button class="pestana" data-p="catalogo" role="tab">Mi catálogo</button>
+        <button class="pestana" data-p="manual" role="tab">Mano de obra</button>
+      </div>
+
+      <!-- Pestaña: buscar en tiendas -->
+      <div class="panel" id="p-tiendas">
+        <div class="caja-busqueda sug-caja">
+          <input id="q" autocomplete="off" placeholder="Material, marca o medida"
+                 role="combobox" aria-autocomplete="list" aria-controls="sug-lista" aria-expanded="false" aria-label="Material a buscar">
+          <button class="btn prim grande" id="btn-buscar" onclick="buscar()">Buscar precios</button>
+          <div class="sug-lista" id="sug-lista" role="listbox"></div>
+        </div>
+        <div class="tiendas-fila">
+          <span class="etiqueta-fila">Buscar en:</span>
+          <div class="chips-tiendas" id="tiendas-check"></div>
+          <button class="enlace" onclick="abrirMapa()" >Ver tiendas en el mapa</button>
+        </div>
+        <div class="atajos" id="atajos"></div>
+        <div class="barra-color" id="barra-color" hidden></div>
+        <div class="barra-res" id="barra-res" hidden>
+          <div class="segmentado" role="group" aria-label="Ordenar resultados">
+            <button data-orden="unidad" class="activo" onclick="cambiarOrden('unidad')" title="Compara parejo bultos de 25 y 50 kg, cubetas de 4 y 19 L…">Precio por kg / L / m</button>
+            <button data-orden="precio" onclick="cambiarOrden('precio')">Precio total</button>
+          </div>
+          <input type="hidden" id="orden" value="unidad">
+          <input id="filtro" class="crece" placeholder="Filtrar resultados" oninput="pintarResultados()" aria-label="Filtrar resultados">
+        </div>
+        <div class="resultados" id="resultados"></div>
+      </div>
+
+      <!-- Pestaña: lista de materiales -->
+      <div class="panel" id="p-lista" hidden>
+        <p class="ayuda-panel">Un material por renglón, con su cantidad.</p>
+        <textarea id="lista-txt" rows="6" placeholder="10 bultos cemento gris&#10;5 cubetas impermeabilizante 19 L&#10;30 m2 piso porcelanato" aria-label="Lista de materiales"></textarea>
+        <div class="fila" style="margin-top:8px">
+          <button class="btn prim grande" id="btn-lista" onclick="buscarLista()">Buscar toda la lista</button>
+          <span class="suave" id="lista-estado"></span>
+        </div>
+        <div id="lista-res"></div>
+      </div>
+
+      <!-- Pestaña: mi catálogo -->
+      <div class="panel" id="p-catalogo" hidden>
+        <p class="ayuda-panel">Productos y mano de obra guardados.</p>
+        <div class="caja-busqueda">
+          <input id="q-cat" placeholder="Buscar en el catálogo" oninput="buscarCatalogo()" aria-label="Buscar en mi catálogo"></div>
+        <div id="res-cat" class="resultados"></div>
+      </div>
+
+      <!-- Pestaña: mano de obra -->
+      <div class="panel" id="p-manual" hidden>
+        <p class="ayuda-panel">Mano de obra, fletes y otros conceptos. El precio es el de venta, sin IVA.</p>
+        <div class="rejilla" style="grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1.3fr)">
+          <label>Descripción<input id="m-desc" placeholder="Ej. Colocación de piso cerámico"></label>
+          <label>Unidad<input id="m-uni" placeholder="m²" value="m²"></label>
+          <label>Precio por unidad<input id="m-pu" type="number" step="0.01" placeholder="0.00"></label>
+        </div>
+        <div class="fila" style="margin-top:10px;justify-content:space-between">
+          <label style="flex-direction:row;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="m-guardar" style="width:auto" checked> Guardar en mi catálogo</label>
+          <button class="btn prim" onclick="agregarManual()">Agregar a la cotización</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Partidas -->
+    <div class="col-cot">
+      <div class="tarjeta">
+        <h2>Conceptos de la cotización</h2>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Unidad</th><th class="num">Cant.</th><th class="num">Costo</th><th class="num">P. unitario</th><th class="num">Importe</th></tr></thead>
+          <tbody id="partidas"></tbody>
+        </table>
+        </div>
+        <p class="suave" id="nota-precios"></p>
+        <div class="fila" style="align-items:flex-start;margin-top:10px">
+          <div class="rejilla crece" style="grid-template-columns:repeat(2,minmax(0,140px))">
+            <label>Descuento %<input id="c-desc" type="number" step="0.5" value="0" oninput="recalcular()"></label>
+            <label>Anticipo %<input id="c-anticipo" type="number" step="5" value="50" oninput="recalcular()"></label>
+          </div>
+          <div class="totales" id="totales"></div>
+        </div>
+        <label style="margin-top:10px">Notas para el cliente<textarea id="c-notas" placeholder="Ej. No incluye retiro de escombro."></textarea></label>
+        <div class="fila" style="justify-content:flex-end;margin-top:12px">
+          <button class="btn" onclick="compartirActual()">Compartir PDF</button>
+          <button class="btn" onclick="guardar(true)">Guardar y ver PDF</button>
+          <button class="btn prim" onclick="guardar(false)">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= COTIZACIONES ======================= -->
+<section id="cotizaciones" class="vista">
+  <div class="tarjeta">
+    <h2>Cotizaciones</h2>
+    <div style="overflow-x:auto"><table class="t-movil">
+      <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Trabajo</th><th>Estado</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody id="lista-cot"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ======================= CATALOGO ======================= -->
+<section id="catalogo" class="vista">
+  <div class="tarjeta">
+    <div class="fila" style="justify-content:space-between">
+      <h2 style="margin:0">Catálogo y precios</h2>
+      <div class="fila">
+        <span class="suave" id="ult-act"></span>
+        <button class="btn prim" id="btn-act" onclick="actualizarPrecios()">Actualizar precios ahora</button>
+      </div>
+    </div>
+    <p class="suave">Los precios se revisan una vez al día.</p>
+    <div id="cambios"></div>
+    <input id="f-cat" placeholder="Filtrar" oninput="cargarCatalogo()" style="margin:8px 0">
+    <div style="overflow-x:auto"><table class="t-movil">
+      <thead><tr><th>Producto</th><th>Tipo</th><th>Unidad</th><th class="num">Costo</th><th class="num">Margen %</th><th class="num">Precio venta</th><th>Actualizado</th><th></th></tr></thead>
+      <tbody id="tabla-cat"></tbody>
+    </table></div>
+  </div>
+  <div class="tarjeta">
+    <h2>Listas de precios de proveedores</h2>
+    <p class="suave">Archivo Excel (.xlsx) o CSV con columnas Descripción y Precio; Unidad y Clave son opcionales.
+      Al subir otra lista del mismo proveedor se reemplaza la anterior.</p>
+    <div class="rejilla" style="align-items:end">
+      <label>Nombre del proveedor<input id="prov-nombre" placeholder="Ej. Materiales El Águila" list="prov-existentes"></label>
+      <datalist id="prov-existentes"></datalist>
+      <label>Archivo<input type="file" id="prov-archivo" accept=".xlsx,.xlsm,.csv,.txt"></label>
+      <label>Los precios de la lista
+        <select id="prov-iva"><option value="1">ya incluyen IVA</option><option value="0">son sin IVA (sumarle el IVA)</option></select></label>
+      <button class="btn prim" id="btn-prov" onclick="importarLista()">Importar lista</button>
+    </div>
+    <div id="prov-resultado"></div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Proveedor</th><th class="num">Productos</th><th>Importada</th><th></th></tr></thead>
+      <tbody id="tabla-prov"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ======================= CONFIG ======================= -->
+<section id="config" class="vista">
+  <div class="tarjeta">
+    <h2>Datos del negocio (salen en el PDF)</h2>
+    <div class="rejilla">
+      <label>Nombre del negocio<input data-cfg="empresa_nombre"></label>
+      <label>Responsable<input data-cfg="empresa_responsable"></label>
+      <label>Teléfono / WhatsApp<input data-cfg="empresa_telefono"></label>
+      <label>Correo<input data-cfg="empresa_correo"></label>
+      <label>Dirección<input data-cfg="empresa_direccion"></label>
+      <label>RFC (opcional)<input data-cfg="empresa_rfc"></label>
+    </div>
+    <div class="fila" style="margin-top:12px">
+      <img id="logo-prev" class="logo-prev" hidden alt="Logo">
+      <label style="flex-direction:row;align-items:center;gap:8px">Logo (PNG/JPG):<input type="file" id="logo" accept=".png,.jpg,.jpeg" style="width:auto" onchange="subirLogo()"></label>
+    </div>
+  </div>
+  <div class="tarjeta">
+    <h2>Precios y cotizaciones</h2>
+    <div class="rejilla">
+      <label>Margen de ganancia general %<input data-cfg="margen_pct" type="number" step="1"></label>
+      <label>IVA %<input data-cfg="iva_pct" type="number" step="1"></label>
+      <label>Mostrar IVA
+        <select data-cfg="desglosar_iva" onchange="verOpcionRedondeo()"><option value="1">Desglosado (subtotal + IVA)</option><option value="0">Incluido en cada precio</option></select></label>
+      <label id="op-redondeo" hidden>Importe de cada concepto
+        <select data-cfg="importe_redondeado"><option value="0">Exacto al centavo</option><option value="1">Cantidad × precio</option></select>
+        <span class="suave">Ej. 100 piezas de $115.99: exacto $11,598.84 · cantidad × precio $11,599.00</span></label>
+      <label>Vigencia (días)<input data-cfg="vigencia_dias" type="number"></label>
+      <label>Anticipo por defecto %<input data-cfg="anticipo_pct" type="number"></label>
+    </div>
+    <label style="margin-top:10px">Condiciones (pie del PDF)<textarea data-cfg="condiciones" rows="4"></textarea></label>
+  </div>
+  <div class="tarjeta">
+    <div class="fila" style="justify-content:space-between">
+      <h2 style="margin:0">Apariencia</h2>
+      <button class="btn chico" onclick="restablecerApariencia()">Volver al original</button>
+    </div>
+    <p class="suave">Los cambios se guardan solos.</p>
+    <div class="ap">
+      <div id="ap-controles"></div>
+      <div class="ap-muestra" aria-hidden="true">
+        <div class="suave" style="margin-bottom:8px">Muestra</div>
+        <div class="tarjeta">
+          <h2>Resultados</h2>
+          <div class="res mejor"><div class="foto"></div>
+            <div><span class="res-nombre">Panel de yeso 1.22 × 2.44 m</span><div class="res-meta"><span class="tag-tienda">Home Depot</span> <span class="sello">Mejor precio</span></div></div>
+            <div class="res-der"><div class="res-precio">$199.00</div></div></div>
+          <div class="res"><div class="foto"></div>
+            <div><span class="res-nombre">Pintura vinílica blanca 19 L</span><div class="res-meta"><span class="tag-tienda">Comex</span></div></div>
+            <div class="res-der"><div class="res-precio">$1,250.00</div></div></div>
+          <div class="fila"><span class="btn-agregar">Agregar</span><span class="enlace">Sucursal</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tarjeta">
+    <h2>Tiendas</h2>
+    <div class="rejilla">
+      <label>Home Depot: id de tienda física<input data-cfg="homedepot_tienda_id"></label>
+      <label>Nombre de esa tienda (referencia)<input data-cfg="homedepot_tienda_nombre" placeholder="Ej. Home Depot Puebla Angelópolis"></label>
+      <label>Construrama: distribuidor<input data-cfg="construrama_tienda" placeholder="puebla-oriente"></label>
+      <label>Actualizar precios cada día
+        <select data-cfg="auto_actualizar"><option value="1">Sí</option><option value="0">No</option></select></label>
+    </div>
+    <p class="suave">Home Depot en Puebla: 8735 Angelópolis, 8768 Blvd. Norte, 8635 Villa Verde, 8639 Periférico.
+      Construrama: el distribuidor es lo que aparece en la dirección de su página (construrama.com/<b>puebla-oriente</b>).
+      Comex y Costco usan el precio de su tienda en línea. Costco requiere membresía.</p>
+  </div>
+  <div class="tarjeta">
+    <div class="fila" style="justify-content:space-between">
+      <h2 style="margin:0">Respaldo</h2>
+      <button class="btn" onclick="respaldarAhora()">Respaldar ahora</button>
+    </div>
+    <p class="suave">Respaldo diario en <b id="resp-carpeta" style="overflow-wrap:anywhere"></b>. Se conservan 30 días. Conviene copiar esa carpeta a una memoria USB.</p>
+    <div class="fila" style="flex-wrap:wrap;align-items:end">
+      <label style="flex:1;min-width:220px">Regresar a un respaldo<select id="resp-lista"></select></label>
+      <button class="btn" id="btn-restaurar" onclick="restaurar()">Restaurar</button>
+      <button class="btn" onclick="$('#resp-archivo').click()">Restaurar desde un archivo</button>
+      <input type="file" id="resp-archivo" accept=".zip" hidden onchange="restaurar(this.files[0])">
+    </div>
+  </div>
+  <div class="tarjeta" id="op-telefono" hidden>
+    <h2>Usar en el teléfono</h2>
+    <p class="suave">Funciona con datos móviles o WiFi mientras esta computadora esté prendida y con internet.</p>
+    <p id="tel-estado" style="margin:0 0 12px"></p>
+    <form class="fila" style="align-items:end" onsubmit="event.preventDefault();ponerClave()">
+      <label style="flex:1;min-width:200px;max-width:320px"><span id="tel-etiqueta"></span><input type="password" id="tel-clave" minlength="6" autocomplete="new-password"></label>
+      <button class="btn">Guardar contraseña</button>
+      <button class="btn peligro" type="button" id="tel-quitar" onclick="quitarTelefono()">Quitar acceso</button>
+    </form>
+  </div>
+  <div class="fila" style="justify-content:flex-end"><button class="btn prim" onclick="guardarConfig()">Guardar configuración</button></div>
+</section>
+</main>
+<div class="modal-fondo" id="modal-mapa" hidden onclick="if(event.target===this)cerrarMapa()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-mapa">
+    <div class="modal-cab">
+      <h2 id="titulo-mapa">Tiendas en Puebla</h2>
+      <div class="fila"><button class="btn chico" id="btn-nueva-suc" onclick="agregarSucursal()">Agregar tienda</button>
+        <button class="btn chico" onclick="cerrarMapa()">Cerrar</button></div>
+    </div>
+    <div class="mapa-cuerpo">
+      <div id="mapa"></div>
+      <div class="mapa-lista"><div id="mapa-filtros"></div>
+        <div id="mapa-lista"><p class="vacio"><span class="cargando"></span> Cargando tiendas…</p></div></div>
+    </div>
+    <p class="suave" style="margin:8px 16px">Los precios son los mismos en las 4 Home Depot de la ciudad; cambian las existencias.
+      De Construrama solo aparecen las sucursales con dirección pública: <a href="https://www.google.com/maps/search/Construrama+Puebla" target="_blank" rel="noopener">búscala en Google Maps</a> y márcala con "Agregar tienda".</p>
+  </div>
+</div>
+<div class="modal-fondo" id="modal-compartir" hidden onclick="if(event.target===this)cerrarCompartir()">
+  <div class="modal" style="width:min(440px,100%)" role="dialog" aria-modal="true" aria-labelledby="titulo-compartir">
+    <div class="modal-cab">
+      <h2 id="titulo-compartir"></h2>
+      <button class="btn chico" onclick="cerrarCompartir()">Cerrar</button>
+    </div>
+    <div style="padding:16px">
+      <p id="compartir-para" style="margin:0 0 12px"></p>
+      <div class="fila">
+        <button class="btn prim" id="compartir-wa" onclick="compartirPor('whatsapp')">WhatsApp</button>
+        <button class="btn" onclick="compartirPor('correo')">Correo</button>
+        <button class="btn" onclick="compartirPor('archivo')">Solo guardar el PDF</button>
+        <button class="btn" id="compartir-otra" hidden onclick="compartirOtra()">Otra aplicación</button>
+      </div>
+      <p class="suave" id="compartir-nota" style="margin:12px 0 0">El PDF se guarda en esta computadora y se abre el mensaje ya escrito. Solo falta adjuntar el archivo.</p>
+    </div>
+  </div>
+</div>
+<div id="barra-cot"><span id="barra-total"></span><button class="btn chico prim" onclick="$('.col-cot').scrollIntoView()">Ver cotización</button></div>
+<div id="aviso"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const dinero = n => '$' + Number(n || 0).toLocaleString('es-MX', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const skuVisible = s => String(s || '').split('|').pop();  // proveedores: "Proveedor|clave"
+let CFG = {}, resultados = [], partidas = [], cotId = null, tiendas = [];
+
+function aviso(t){ const a=$('#aviso'); a.textContent=t; a.classList.add('ver'); clearTimeout(a._t); a._t=setTimeout(()=>a.classList.remove('ver'),2800); }
+async function api(url, opts = {}){
+  const r = await fetch(url, {headers: opts.body && !(opts.body instanceof FormData) ? {'Content-Type':'application/json'} : {}, ...opts});
+  if(r.status === 401) location.href = '/entrar';       // en el teléfono venció la sesión
+  if(!r.ok){ let m = r.statusText; try{ const d = (await r.json()).detail; m = Array.isArray(d) ? d.map(x => x.msg).join('; ') : d || m }catch{}; throw new Error(m); }
+  return r.json();
+}
+const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+const centavos = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const iva = () => num(CFG.iva_pct || 16);
+const desglosar = () => String(CFG.desglosar_iva) === '1';
+const redondearImporte = () => String(CFG.importe_redondeado) === '1';
+
+// ---------- navegación ----------
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => irA(b.dataset.vista));
+function irA(v){
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('activo', x.dataset.vista === v));
+  document.querySelectorAll('.vista').forEach(x => x.classList.toggle('activa', x.id === v));
+  if(v === 'cotizar') document.querySelectorAll('#partidas textarea').forEach(ajustarAlto);   // oculta no se puede medir
+  if(v === 'cotizaciones') cargarCotizaciones();
+  if(v === 'catalogo'){ cargarCatalogo(); cargarProveedores(); }
+  if(v === 'config'){ pintarConfig(); pintarApariencia(); cargarRespaldos(); cargarTelefono(); }
+  barraCotizacion(); if(innerWidth <= 720) scrollTo(0, 0);
+}
+
+// ---------- sugerencias mientras se escribe ----------
+const SUG = {items: [], activo: -1, timer: null, pedido: 0};
+const FUENTE_SUG = {historial: 'buscado antes', catalogo: 'en tu catálogo', base: '', homedepot: 'Home Depot'};
+function resaltar(texto, q){
+  // pone en negritas el inicio de cada palabra que coincide con lo escrito
+  const qs = quitarAcentos(q).split(/\s+/).filter(Boolean);
+  return texto.split(/(\s+)/).map(w => {
+    const n = quitarAcentos(w); const m = qs.filter(x => n.startsWith(x)).sort((a,b) => b.length - a.length)[0];
+    return m ? `<b>${esc(w.slice(0, m.length))}</b>${esc(w.slice(m.length))}` : esc(w);
+  }).join('');
+}
+function pintarSug(q){
+  const l = $('#sug-lista');
+  l.innerHTML = SUG.items.map((s, i) => `<div class="sug-item${i === SUG.activo ? ' activo' : ''}" role="option" data-i="${i}">
+    <span>${resaltar(s.texto, q)}</span><span class="sug-fuente">${FUENTE_SUG[s.fuente] || ''}</span></div>`).join('');
+  const ver = SUG.items.length > 0;
+  l.classList.toggle('ver', ver); $('#q').setAttribute('aria-expanded', ver);
+}
+function cerrarSug(){ SUG.items = []; SUG.activo = -1; pintarSug(''); }
+function elegirSug(i){ const s = SUG.items[i]; if(!s) return; $('#q').value = s.texto; cerrarSug(); buscar(); }
+$('#q').addEventListener('input', () => {
+  clearTimeout(SUG.timer);
+  const q = $('#q').value.trim();
+  if(q.length < 2){ cerrarSug(); return; }
+  SUG.timer = setTimeout(async () => {
+    const n = ++SUG.pedido;
+    try{
+      const r = await api('/api/sugerencias?q=' + encodeURIComponent(q));
+      if(n !== SUG.pedido || $('#q').value.trim() !== q) return;   // ya escribió otra cosa
+      SUG.items = r; SUG.activo = -1; pintarSug(q);
+    }catch{ cerrarSug(); }
+  }, 150);
+});
+$('#q').addEventListener('keydown', e => {
+  const n = SUG.items.length;
+  if(e.key === 'ArrowDown' && n){ e.preventDefault(); SUG.activo = (SUG.activo + 1) % n; pintarSug($('#q').value); }
+  else if(e.key === 'ArrowUp' && n){ e.preventDefault(); SUG.activo = (SUG.activo - 1 + n) % n; pintarSug($('#q').value); }
+  else if(e.key === 'Escape'){ cerrarSug(); }
+  else if(e.key === 'Enter'){ e.preventDefault(); if(SUG.activo >= 0) elegirSug(SUG.activo); else { cerrarSug(); buscar(); } }
+});
+$('#sug-lista').addEventListener('mousedown', e => {   // mousedown: antes de que el input pierda el foco
+  const it = e.target.closest('.sug-item'); if(it){ e.preventDefault(); elegirSug(+it.dataset.i); }
+});
+$('#q').addEventListener('blur', () => setTimeout(cerrarSug, 100));
+
+// ---------- búsqueda en tiendas ----------
+const VER_DE_A = 12;     // renglones de golpe: pintar 80 con foto traba las compus modestas
+let BUSQ = {ver: VER_DE_A, id: 0, pendientes: [], catalogo: [], hd: '', color: null, codigo: '', estado: {}, errTienda: {}};
+const tiendasMarcadas = () => [...document.querySelectorAll('#tiendas-check input:checked')].map(i => i.value);
+const extraSucursal = () => BUSQ.hd ? '&tienda_hd=' + encodeURIComponent(BUSQ.hd) : '';
+async function buscar(){
+  cerrarSug(); clearTimeout(SUG.timer); SUG.pedido++;
+  let q = $('#q').value.trim();
+  if(!q){ $('#q').focus(); aviso('Escribe qué material buscas'); return; }
+  const sel = tiendasMarcadas();
+  if(!sel.length){ aviso('Marca al menos una tienda'); return; }
+  // "pintura azul cielo" = buscar pintura + elegir azul cielo. El color elegido en la paleta se
+  // conserva al cambiar de medida o sucursal; el escrito en la búsqueda se va al borrarlo.
+  const sep = separarColor(q);
+  if(sep.color || BUSQ.colorEscrito || !esPintura(q)) ponerColor(sep.color, !!sep.color);
+  BUSQ.verPaleta = false;
+  q = sep.resto;
+  const id = ++BUSQ.id;
+  resultados = []; BUSQ.pendientes = []; BUSQ.catalogo = []; BUSQ.q = q; BUSQ.verOtros = false; BUSQ.ver = VER_DE_A;
+  BUSQ.estado = {}; BUSQ.errTienda = {};
+  $('#filtro').value = '';
+  // Lo guardado en su catálogo aparece al instante, antes que las tiendas.
+  api('/api/productos?q=' + encodeURIComponent(q)).then(r => {
+    if(id !== BUSQ.id) return;
+    BUSQ.catalogo = r.filter(p => p.tipo === 'material').slice(0, 3); pintarResultados();
+  }).catch(() => {});
+  // Cada tienda por separado: se pinta en cuanto responde (Home Depot no espera a Comex).
+  await Promise.all(sel.map(t => buscarTienda(t, id)));
+  if(id === BUSQ.id) cargarAtajos();
+}
+async function buscarTienda(t, id){
+  BUSQ.pendientes.push(t); BUSQ.estado[t] = 'buscando'; pintarResultados();
+  try{
+    const r = await api('/api/buscar?q=' + encodeURIComponent(consultaTienda(BUSQ.q, BUSQ.color)) + '&tiendas=' + t + extraSucursal());
+    if(id !== BUSQ.id) return;
+    resultados.push(...r.productos);
+    if(r.errores.length){ BUSQ.estado[t] = 'error'; BUSQ.errTienda[t] = r.errores.join(' · '); }
+    else BUSQ.estado[t] = 'ok';
+  }catch(e){ if(id !== BUSQ.id) return; BUSQ.estado[t] = 'error'; BUSQ.errTienda[t] = e.message; }
+  BUSQ.pendientes = BUSQ.pendientes.filter(x => x !== t);
+  pintarResultados();
+}
+// Prender una tienda después de buscar: busca solo en esa. Apagarla: la oculta al momento.
+function cambioTienda(input){
+  const t = input.value;
+  if(input.checked && BUSQ.q && !BUSQ.estado[t]) buscarTienda(t, BUSQ.id);
+  else pintarResultados();
+}
+function cambiarOrden(v){
+  $('#orden').value = v;
+  document.querySelectorAll('#barra-res .segmentado button').forEach(b => b.classList.toggle('activo', b.dataset.orden === v));
+  pintarResultados();
+}
+function pintarChipsTiendas(){
+  $('#tiendas-check').innerHTML = tiendas.map(t => `
+    <label class="chip-tienda" title="Clic para incluir o quitar ${esc(t.nombre)}">
+      <input type="checkbox" value="${t.clave}" checked onchange="cambioTienda(this)">
+      ${esc(t.nombre)}<span class="estado" id="est-${t.clave}"></span></label>`).join('');
+}
+function pintarEstadoTiendas(){
+  tiendas.forEach(t => {
+    const el = document.getElementById('est-' + t.clave); if(!el) return;
+    const e = BUSQ.estado[t.clave], n = resultados.filter(p => p.tienda === t.clave).length;
+    el.className = 'estado' + (e === 'error' ? ' mal' : '');
+    el.innerHTML = e === 'buscando' ? '<span class="cargando" style="width:11px;height:11px"></span>'
+      : e === 'error' ? '(sin respuesta)' : e === 'ok' ? `(${n})` : '';
+    el.parentElement.title = e === 'error' ? `${t.nombre} no respondió: ${BUSQ.errTienda[t.clave] || ''}`
+      : e === 'ok' ? `${n} productos en ${t.nombre}` : `Clic para incluir o quitar ${t.nombre}`;
+  });
+}
+const PALABRA_UNIDAD = {kg: 'kg', L: 'litro', m: 'metro', 'm²': 'm²', pza: 'pieza'};
+const porUnidad = u => 'por ' + (PALABRA_UNIDAD[u] || u);
+const nombreTienda = c => (tiendas.find(t => t.clave === c) || {}).nombre || c;
+const quitarAcentos = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// ---------- relevancia: sinónimos y plurales de la construcción ----------
+const SINONIMOS = [
+  ['vinilica', 'vinil', 'vinilo', 'vinilacrilica', 'vinimex'],
+  ['impermeabilizante', 'impercomex', 'imper'],
+  ['tablaroca', 'tabla roca', 'tablarroca', 'panel de yeso', 'paneles de yeso', 'placa de yeso', 'hoja de yeso', 'drywall'],
+  ['redimix', 'redi mix', 'ready mix', 'pasta para juntas', 'pasta para tablaroca', 'compuesto para juntas', 'compuesto'],
+  ['perfacinta', 'cinta para juntas', 'cinta papel para juntas'],
+  ['boquilla', 'junteador'],
+  ['pegazulejo', 'pega azulejo', 'pegapiso', 'adhesivo para piso', 'adhesivo para azulejo'],
+  ['porcelanato', 'porcelanico'],
+  ['wc', 'inodoro', 'sanitario', 'taza'],
+  ['lavabo', 'lavamanos', 'ovalin'],
+  ['regadera', 'ducha'],
+  ['calentador', 'boiler'],
+  ['tinaco', 'deposito de agua'],
+  ['block', 'bloque', 'tabicon'],
+  ['tabique', 'ladrillo'],
+  ['contacto', 'enchufe', 'tomacorriente'],
+  ['apagador', 'interruptor'],
+  ['llave', 'grifo'],
+  ['foco', 'bombilla'],
+  ['tubo', 'tuberia'],
+];
+const VACIAS = new Set(['de', 'del', 'para', 'con', 'sin', 'y', 'el', 'la', 'los', 'las', 'en', 'a', 'al', 'por', 'un', 'una']);
+// "19L" = "19 L"
+const separarMedida = t => t.replace(/(\d)(kgs?|lts?|l|litros?|ml|m2|mts?|m|cm|pulg)\b/g, '$1 $2');
+// Envases que no son el producto: "hoja de tablaroca", "cubeta de pintura"
+const ENVASES = new Set(['hoja', 'hojas', 'bulto', 'bultos', 'saco', 'sacos', 'cubeta', 'cubetas', 'litro', 'litros', 'lt', 'lts', 'kg', 'kgs', 'kilos']);
+const COLORES = /^(blanc|negr|roj|amarill)([oa])$/;
+function palabrasConsulta(q){
+  // "panel de yeso" cuenta como una sola palabra (la primera del grupo: "tablaroca").
+  let t = ' ' + separarMedida(quitarAcentos(q)).replace(/\s+/g, ' ') + ' ';
+  for(const g of SINONIMOS) for(const s of g) if(s.includes(' ') && t.includes(' ' + s + ' ')) t = t.replace(' ' + s + ' ', ' ' + g[0] + ' ');
+  let ws = t.split(/[^a-z0-9.]+/).filter(w => (w.length > 1 || /\d/.test(w)) && !VACIAS.has(w));
+  const sinEnvase = ws.filter(w => !ENVASES.has(w));
+  if(sinEnvase.some(w => !/^\d/.test(w))) ws = sinEnvase;
+  // Muchos postes y canales no dicen "tablaroca", y los esmaltes no dicen "pintura".
+  if(ws.some(w => /^(poste|canal|canaleta|esquinero|perfil)(e?s)?$/.test(w))) ws = ws.filter(w => w !== 'tablaroca');
+  if(ws.includes('esmalte')) ws = ws.filter(w => !/^pinturas?$/.test(w));
+  // La misma boquilla sirve para piso y azulejo
+  if(ws.includes('boquilla')) ws = ws.filter(w => !/^(pisos?|azulejos?|porcelanato|ceramica|losetas?|banos?)$/.test(w));
+  return ws;
+}
+function variantes(w){
+  const v = new Set([w]), color = w.match(COLORES);
+  if(color) v.add(color[1] + (color[2] === 'a' ? 'o' : 'a'));        // blanca = blanco
+  if(w.length > 5 && w.endsWith('es')) v.add(w.slice(0, -2));        // "tubos/tuberias" -> "tubo/tuberia"
+  if(w.length > 4 && w.endsWith('s')) v.add(w.slice(0, -1));
+  for(const x of [...v]) for(const g of SINONIMOS)
+    if(g.some(s => s === x || (x.length >= 4 && s.startsWith(x)))) g.forEach(s => v.add(s));
+  return [...v];
+}
+function palabraEnNombre(w, nombreNorm, ps){
+  if(/^\d/.test(w)) return ps.includes(w);                           // 4 L no es 400
+  return variantes(w).some(v => v.includes(' ') ? nombreNorm.includes(v) : ps.some(p => p.startsWith(v)));
+}
+// Cuántas palabras de la búsqueda aparecen en el nombre (con sinónimos y plurales).
+function palabrasQueCoinciden(q, nombre){
+  const n = separarMedida(quitarAcentos(nombre)).replace(/\s+/g, ' '), ps = n.split(/[^a-z0-9.]+/).filter(Boolean);
+  return palabrasConsulta(q).filter(w => palabraEnNombre(w, n, ps)).length;
+}
+// Comex no dice "pintura" en el nombre: se saca de la sección de su página (/vinilicas/...).
+// Sus vinílicas se piden en el color que se elija, blanco incluido.
+const seccionComex = p => (String(p.url).split('comex.com.mx/')[1] || '').split('/')[0];
+const SECCION_COMEX = {vinilicas: 'pintura vinilica blanco', esmaltes: 'pintura esmalte', impermeabilizantes: 'impermeabilizante'};
+function textoProducto(p){
+  const sec = p.tienda === 'comex' ? SECCION_COMEX[seccionComex(p)] : '';
+  return `${sec ? sec + ' ' : ''}${p.nombre} ${p.marca || ''}`;
+}
+function relevancia(q, p){
+  // La primera palabra es el producto y vale doble: en "boquilla blanca" importa más "boquilla".
+  const ws = palabrasConsulta(q); if(!ws.length) return 1;
+  const t = textoProducto(p), principal = ws.find(w => !/^\d/.test(w)) || ws[0];
+  return (palabrasQueCoinciden(q, t) + palabrasQueCoinciden(principal, t)) / (ws.length + 1);
+}
+// ¿El producto ES lo buscado o solo lo menciona? "PANEL DE YESO..." = 2; "POSTE PARA PANEL DE YESO" = 0.
+function esElProducto(q, p){
+  const w = palabrasConsulta(q).find(x => !/^\d/.test(x)); if(!w) return 2;
+  let n = separarMedida(quitarAcentos(textoProducto(p))).replace(/\s+/g, ' ').trim();
+  n = n.replace(/^([^,]{1,30}),\s*/, (m, marca) => marca.split(' ').length <= 3 && !palabraEnNombre(w, marca, marca.split(' ')) ? '' : m)   // "Cemex, Cemento..."
+       .replace(/^pintura (?=\S)/, m => /^pintura/.test(w) ? m : '')
+       .replace(/^(pallet|paquete|saco|bulto|cubeta|caja|hoja) (de )?/, '');
+  let pos = 1e9;
+  for(const v of variantes(w)){ const m = (' ' + n).match(new RegExp('[^a-z0-9]' + v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))); if(m) pos = Math.min(pos, m.index); }
+  if(pos === 1e9) return 0;
+  const antes = n.slice(0, pos).trim();
+  if(!antes) return 2;
+  return /(^| )(para|p\/|con|en|y)( |$)/.test(antes) || antes.split(' ').length > 3 ? 0 : 1;
+}
+// Lo que sí es: todas las palabras posibles y, si alcanza (3+), solo los que SON el producto.
+function separarRelevantes(q, lista){
+  lista.forEach(p => { p._rel = relevancia(q, p); p._es = esElProducto(q, p); });
+  const mejor = Math.max(0, ...lista.map(p => p._rel));
+  if(mejor < 0.5) return [lista, []];
+  let rel = lista.filter(p => p._rel >= mejor);
+  for(const nivel of [2, 1]){ const r = rel.filter(p => p._es >= nivel); if(r.length >= (nivel === 2 ? 3 : 1)){ rel = r; break; } }
+  const si = new Set(rel);
+  return [rel, lista.filter(p => !si.has(p))];
+}
+
+// ---------- color de la pintura ----------
+// tono: qué base sirve al entintar. busca: cómo viene escrito el color en los productos que ya lo traen de fábrica.
+const COLORES_PINTURA = [
+  ['Blanco', '#ffffff', 'claro', ['blanco', 'blanca']], ['Ostión', '#f1ead9', 'claro', ['ostion', 'hueso', 'blanco hueso']],
+  ['Marfil', '#f6ecc9', 'claro', ['marfil', 'ivory']], ['Crema', '#f7e7b4', 'claro', ['crema']],
+  ['Beige', '#e0cba8', 'claro', ['beige']], ['Arena', '#d3bd97', 'claro', ['arena']],
+  ['Café', '#8a5a3b', 'oscuro', ['cafe', 'marron']], ['Chocolate', '#4e3024', 'oscuro', ['chocolate']],
+  ['Terracota', '#b9583a', 'medio', ['terracota', 'teja']], ['Durazno', '#f7c3a0', 'claro', ['durazno', 'salmon']],
+  ['Naranja', '#ee7f2d', 'medio', ['naranja']], ['Amarillo', '#f7cf3c', 'medio', ['amarillo', 'amarilla']],
+  ['Rojo', '#c62f30', 'oscuro', ['rojo', 'roja']], ['Vino', '#6b1f2e', 'oscuro', ['vino', 'guinda']],
+  ['Rosa', '#f0b4c4', 'claro', ['rosa']], ['Lila', '#c9b3dc', 'claro', ['lila', 'lavanda']],
+  ['Morado', '#6f4a94', 'oscuro', ['morado', 'morada']], ['Azul cielo', '#a9d3ec', 'claro', ['azul cielo', 'azul claro', 'celeste']],
+  ['Turquesa', '#2fa9ae', 'medio', ['turquesa', 'aqua']], ['Azul', '#2166ac', 'oscuro', ['azul', 'azul rey']],
+  ['Azul marino', '#1b2f52', 'oscuro', ['azul marino', 'azul oscuro']], ['Verde claro', '#bfdcae', 'claro', ['verde claro', 'verde menta', 'verde pistache']],
+  ['Verde', '#3b8a4b', 'medio', ['verde']], ['Verde olivo', '#6d7442', 'oscuro', ['verde olivo', 'olivo', 'verde militar']],
+  ['Gris claro', '#d3d6d8', 'claro', ['gris claro', 'gris perla']], ['Gris', '#9a9fa3', 'medio', ['gris']],
+  ['Gris oxford', '#4a4f55', 'oscuro', ['gris oxford', 'gris oscuro']], ['Negro', '#1c1c1e', 'oscuro', ['negro', 'negra']],
+].map(([nombre, hex, tono, busca]) => ({nombre, hex, tono, busca}));
+// Los nombres más largos primero: "azul cielo" no es "azul".
+const NOMBRES_COLOR = COLORES_PINTURA.flatMap(c => c.busca.map(b => [b, c])).sort((a, b) => b[0].length - a[0].length);
+const colorEnTexto = t => NOMBRES_COLOR.find(([b]) => t.includes(' ' + b + ' '));   // t: sin acentos y con espacio en las orillas
+const esBlanco = c => !!c && c.nombre === 'Blanco';
+function esPintura(q){
+  const w = quitarAcentos(q).split(/[^a-z0-9]+/).filter(x => x && !ENVASES.has(x) && !VACIAS.has(x) && !/^\d/.test(x))[0] || '';
+  return /^(pintura|vinil|esmalte|vinimex|practika|durex|acqua)/.test(w);
+}
+// "pintura azul cielo 19 L" -> {color: Azul cielo, resto: "pintura 19 L"}
+function separarColor(q){
+  if(!esPintura(q)) return {color: null, resto: q};
+  const n = ' ' + quitarAcentos(q).replace(/[,;](?!\d)/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const hay = colorEnTexto(n); if(!hay) return {color: null, resto: q};
+  return {color: hay[1], resto: n.replace(' ' + hay[0] + ' ', ' ').replace(/ color /, ' ').trim()};
+}
+// El blanco (y el esmalte negro) sí se pide a la tienda porque viene de fábrica; los demás no
+// (se entintan, y "pintura azul" trae cinta azul).
+const consultaTienda = (q, c) => esBlanco(c) ? q + ' blanca' : c && c.nombre === 'Negro' && /esmalte/i.test(q) ? q + ' negro' : q;
+// Líneas de Comex que NO se entintan (revisado en sus fichas, 10-dic-2026)
+const COMEX_FIJOS = [[/\/me-70-/, 'Blanco'], [/\/acqua-100-primario-/, 'Gris'], [/-aluminio-|-oro-|-cobre-|\/pintura-para-pizarron/, '']];
+// '' = no se consigue en ese color; si se consigue: {tipo: 'fijo'|'entinta', texto}
+function enColor(p, c){
+  const n = ' ' + quitarAcentos(p.nombre).replace(/[^a-z0-9]+/g, ' ') + ' ';
+  if(p.tienda === 'comex'){
+    if(!/^(vinilicas|esmaltes)$/.test(seccionComex(p))) return '';
+    const fijo = COMEX_FIJOS.find(([re]) => re.test(p.url));
+    if(fijo) return fijo[1] === c.nombre ? {tipo: 'fijo', texto: fijo[1]} : '';
+    return {tipo: 'entinta', texto: 'Se pide en ' + c.nombre.toLowerCase()};
+  }
+  if(!/ (pintura|esmalte|vinil|vinilica) /.test(n)) return '';
+  // Home Depot publica el color aparte ("Negro", "Entintable en colores oscuros", "Deep"); las demás, en el nombre.
+  const ficha = quitarAcentos((p.extra || {}).color || '');
+  // "COLOR BLANCO MATE" en el nombre manda, aunque la ficha diga que también se entinta.
+  const deFabrica = / color (?!entint)/.test(n) && !/ base /.test(n);
+  const base = deFabrica ? '' : /entintable|base|^(deep|tint|accent|neutra|pastel|oscura|clara)$/.test(ficha) ? ficha
+    : ficha ? '' : (n.match(/ base (pastel|tint|neutra|deep|accent|oscura|blanca|clara) | (entintable) /) || [])[0];
+  if(esBlanco(c) && / (blanco|blanca) /.test(n)) return {tipo: 'fijo', texto: c.nombre};
+  if(!base){
+    const suyo = colorEnTexto(' ' + (deFabrica ? n : ficha || n) + ' ');
+    return suyo && suyo[1] === c ? {tipo: 'fijo', texto: c.nombre} : '';
+  }
+  if(esBlanco(c)) return '';
+  if(c.tono === 'claro' && /deep|accent|oscur/.test(base)) return '';              // base oscura: solo colores fuertes
+  if(c.tono === 'oscuro' && /pastel|blanca|clar|medio/.test(base)) return '';     // base clara: solo colores suaves
+  return {tipo: 'entinta', texto: 'Se entinta en tienda'};
+}
+// Lo que se escribe en la cotización y en el PDF
+function nombreConColor(p, c, codigo){
+  const d = c && enColor(p, c); if(!d) return p.nombre;
+  const cod = (codigo || '').trim();
+  if(d.tipo === 'fijo' && !cod && quitarAcentos(p.nombre).includes(quitarAcentos(c.busca[0]).slice(0, 5))) return p.nombre;
+  return `${p.nombre}, color ${c.nombre.toLowerCase()}${cod ? ` (${cod})` : ''}`;
+}
+const nombreElegido = p => nombreConColor(p, esPintura(BUSQ.q || '') ? BUSQ.color : null, BUSQ.codigo);
+function pintarBarraColor(){
+  const caja = $('#barra-color'), ver = !!BUSQ.id && esPintura(BUSQ.q || '');
+  caja.hidden = !ver; if(!ver) return;
+  const c = BUSQ.color, clave = (c ? c.nombre : '') + BUSQ.verPaleta;
+  if(caja.dataset.clave === clave) return;      // no redibujar mientras escribe el código
+  caja.dataset.clave = clave;
+  caja.innerHTML = `<div class="linea">
+      ${c ? `<span>Color: <span class="muestra" style="background:${c.hex}"></span> <b>${esc(c.nombre)}</b></span>
+             <input id="color-codigo" placeholder="Nombre o código exacto (opcional)" value="${esc(BUSQ.codigo || '')}" oninput="BUSQ.codigo=this.value" aria-label="Nombre o código exacto del color">
+             <button class="btn chico" onclick="verPaleta()">Cambiar</button><button class="btn chico" onclick="elegirColor(-1)">Quitar color</button>`
+          : `<button class="btn" onclick="verPaleta()" aria-expanded="${!!BUSQ.verPaleta}">Elegir color</button>`}
+    </div>
+    ${BUSQ.verPaleta ? `<div class="paleta">${COLORES_PINTURA.map((x, i) => `<button class="${x === c ? 'activo' : ''}" onclick="elegirColor(${i})"><span class="muestra" style="background:${x.hex}"></span>${esc(x.nombre)}</button>`).join('')}</div>
+      <p class="suave" style="margin:8px 0 0">Tonos de referencia. Color exacto en la <a href="https://www.comex.com.mx/colores" target="_blank" rel="noopener">carta de colores de Comex</a>.</p>` : ''}`;
+}
+function ponerColor(c, escrito){
+  if(c !== BUSQ.color) BUSQ.codigo = '';
+  BUSQ.color = c; BUSQ.colorEscrito = escrito;
+}
+function verPaleta(){ BUSQ.verPaleta = !BUSQ.verPaleta; pintarBarraColor(); }
+function elegirColor(i){
+  const antes = BUSQ.color; ponerColor(COLORES_PINTURA[i] || null, false); BUSQ.verPaleta = false;
+  // Si el color venía escrito en la búsqueda, se actualiza el texto para que no se contradigan.
+  const {color, resto} = separarColor($('#q').value.trim());
+  if(color && color !== BUSQ.color) $('#q').value = resto;
+  if(consultaTienda(BUSQ.q, BUSQ.color) !== consultaTienda(BUSQ.q, antes)) buscar(); else pintarResultados();
+}
+
+function pintarResultados(){
+  pintarEstadoTiendas(); pintarBarraColor();
+  const orden = $('#orden').value, activas = tiendasMarcadas();
+  const f = quitarAcentos($('#filtro').value).split(/\s+/).filter(Boolean);
+  const pasa = p => !f.length || f.every(w => quitarAcentos(`${p.nombre} ${p.marca} ${p.tienda_nombre} ${p.sku}`).replace(/\s+/g, ' ').includes(w)
+                                         || quitarAcentos(p.nombre).replace(/\s+/g, '').includes(w));
+  const visibles = resultados.filter(p => activas.includes(p.tienda));
+  const lista = visibles.filter(pasa).sort((a, b) => orden === 'precio' ? a.precio - b.precio
+      : ((a.precio_por_unidad ?? 1e12) - (b.precio_por_unidad ?? 1e12)) || a.precio - b.precio);
+  // Relevantes = lo que sí es el producto buscado. Accesorios y parecidos van plegados.
+  const color = esPintura(BUSQ.q || '') ? BUSQ.color : null;
+  const enEse = color ? lista.filter(p => enColor(p, color)) : lista;
+  const [relevantes, masOtros] = separarRelevantes(BUSQ.q || '', enEse);
+  const otros = color ? [...masOtros, ...lista.filter(p => !enEse.includes(p))] : masOtros;
+  // "Mejor precio": el menor precio por kg / L / m de cada tipo de unidad, solo entre los relevantes.
+  const minimo = {}, cuenta = {};
+  relevantes.forEach(p => { if(p.precio_por_unidad){ const u = p.unidad_presentacion; cuenta[u] = (cuenta[u] || 0) + 1;
+    if(!(u in minimo) || p.precio_por_unidad < minimo[u].precio_por_unidad) minimo[u] = p; } });
+  $('#barra-res').hidden = !visibles.length;
+  const pendientes = BUSQ.pendientes.filter(t => activas.includes(t));
+
+  if(!BUSQ.id){
+    $('#resultados').innerHTML = '<p class="bienvenida">Escribe un material para comparar precios.</p>';
+    return;
+  }
+  let h = '';
+  // Tiendas que fallaron: avisar en palabras simples.
+  activas.filter(t => BUSQ.estado[t] === 'error').forEach(t =>
+    h += `<p class="suave" style="color:var(--rojo);margin:4px 0">${esc(nombreTienda(t))} no respondió. <span title="${esc(BUSQ.errTienda[t] || '')}" style="text-decoration:underline dotted;cursor:help">detalle</span></p>`);
+  if(BUSQ.hd) h += `<p class="suave" style="margin:4px 0">Home Depot: viendo la sucursal <b>${esc(nombreSucursalHD(BUSQ.hd))}</b> · <a href="#" onclick="BUSQ.hd='';buscar();return false">quitar</a></p>`;
+  // Resumen: el mejor precio en palabras.
+  const unidadPrincipal = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0];
+  const top = unidadPrincipal ? minimo[unidadPrincipal] : null;
+  if(top && !f.length) h += `<div class="resumen">Mejor precio ${porUnidad(top.unidad_presentacion)}: <b>${esc(top.nombre)}</b>, ${esc(top.tienda_nombre)}, ${dinero(top.precio_por_unidad)} (${dinero(top.precio)} el empaque).${pendientes.length ? ` <span class="suave">Falta: ${pendientes.map(nombreTienda).join(', ')}.</span>` : ''}</div>`;
+  if(color && relevantes.length) h += `<p class="suave" style="margin:0 0 8px">El precio puede cambiar si la pintura se entinta; confírmalo en la tienda.</p>`;
+  if(color && !relevantes.length && lista.length && !pendientes.length) h += `<p class="vacio">Sin resultados en ${esc(color.nombre.toLowerCase())}.</p>`;
+  // Lo que ya tiene guardado.
+  const cat = BUSQ.catalogo.filter(p => pasa(p) && (!color || enColor(p, color)));
+  if(cat.length) h += `<div class="bloque-cat"><h3>En tu catálogo</h3><table><tbody>` + cat.map(p => `
+      <tr><td>${esc(p.nombre)} <span class="suave">· ${esc(p.unidad)} · precio del ${esc((p.actualizado || '').slice(0, 10))}</span></td>
+      <td class="num">${dinero(p.costo)}</td>
+      <td class="num"><button class="btn chico" onclick="agregarDeCatalogo(BUSQ.catalogo[${BUSQ.catalogo.indexOf(p)}], true)">Agregar</button></td></tr>`).join('') + '</tbody></table></div>';
+  if(!lista.length){
+    if(pendientes.length) h += `<div class="cargando-tiendas"><span class="cargando"></span> Buscando "${esc(BUSQ.q)}" en ${pendientes.map(nombreTienda).join(', ')}…</div>`;
+    else if(visibles.length) h += '<p class="vacio">Ningún producto coincide con el filtro. <button class="enlace" onclick="$(\'#filtro\').value=\'\';pintarResultados()">Quitar filtro</button></p>';
+    else h += `<p class="vacio">Sin resultados para "${esc(BUSQ.q)}".</p>`;
+    $('#resultados').innerHTML = h; return;
+  }
+  const tarjeta = (p, enOtros) => {
+    const esMejor = !enOtros && p.precio_por_unidad && minimo[p.unidad_presentacion] === p;
+    const i = resultados.indexOf(p), enC = color && enColor(p, color);
+    return `<div class="res${esMejor ? ' mejor' : ''}">
+      <div class="foto">${p.imagen ? `<img src="${esc(p.imagen)}" loading="lazy" decoding="async" alt="">` : ''}</div>
+      <div style="min-width:0">
+        ${p.url ? `<a class="res-nombre" href="${esc(p.url)}" target="_blank" rel="noopener" title="Abrir en la página de la tienda">${esc(p.nombre)}</a>`
+                : `<div class="res-nombre">${esc(p.nombre)}</div>`}
+        <div class="res-meta">
+          <span class="tag-tienda">${esc(p.tienda_nombre)}</span>
+          ${esMejor ? '<span class="sello">Mejor precio</span>' : ''}
+          ${p.precio_lista ? `<span class="etq rojo">Oferta</span>` : ''}
+          ${enC ? `<span><span class="muestra" style="width:12px;height:12px;vertical-align:-2px;background:${color.hex}"></span> ${esc(enC.texto)}</span>` : ''}
+          ${existenciasCorto(p.extra)}
+          ${p.extra && p.extra.medida_supuesta ? `<span title="La tienda no pone la medida en el nombre; es la estándar">Hoja de ${esc(p.extra.medida_supuesta)}</span>` : ''}
+        </div>
+      </div>
+      <div class="res-der">
+        <div><div class="res-precio">${dinero(p.precio)}</div>
+          ${p.precio_lista ? `<div class="tachado">antes ${dinero(p.precio_lista)}</div>` : ''}
+          ${p.precio_por_unidad ? `<div class="res-unidad">${dinero(p.precio_por_unidad)} ${porUnidad(p.unidad_presentacion)}</div>` : ''}</div>
+        <button class="btn-agregar" onclick="agregarDeTienda(${i}, this)" title="Agregar a la cotización">Agregar</button>
+      </div></div>`; };
+  h += relevantes.slice(0, BUSQ.ver).map(p => tarjeta(p, false)).join('');
+  if(relevantes.length > BUSQ.ver) h += `<p style="margin:12px 0"><button class="btn" onclick="BUSQ.ver += VER_DE_A;pintarResultados()">Ver más (${relevantes.length - BUSQ.ver})</button></p>`;
+  if(pendientes.length) h += `<div class="cargando-tiendas" style="padding:10px"><span class="cargando"></span> Buscando en ${pendientes.map(nombreTienda).join(', ')}…</div>`;
+  if(otros.length) h += `<details class="otros" ${BUSQ.verOtros ? 'open' : ''} ontoggle="if(BUSQ.verOtros !== this.open){BUSQ.verOtros = this.open; pintarResultados();}">
+      <summary>Otros resultados (${otros.length})${color ? ' en ' + esc(color.nombre.toLowerCase()) : ''}</summary>
+      ${BUSQ.verOtros ? otros.map(p => tarjeta(p, true)).join('') : ''}</details>`;
+  $('#resultados').innerHTML = h;
+}
+function existenciasCorto(ex){
+  if(!ex) return '';
+  if(ex.existencias_ilimitadas) return '<span style="color:var(--verde)">Hay en tienda</span>';
+  if(ex.existencias != null) return ex.existencias > 0 ? `<span style="color:var(--verde)">${ex.existencias} en tienda</span>`
+    : `<span style="color:var(--rojo)">Agotado en tienda</span>${ex.existencias_zona ? ` <span>(${ex.existencias_zona} en otras de Puebla)</span>` : ''}`;
+  return '';
+}
+// ---------- buscar una lista ----------
+const UNIDADES_LISTA = [
+  [/^(bultos?|sacos?)$/, 'bulto'], [/^(cubetas?|botes?)$/, 'cubeta'], [/^(piezas?|pzas?|pz)$/, 'pza'],
+  [/^(cajas?)$/, 'caja'], [/^(rollos?)$/, 'rollo'], [/^(tramos?)$/, 'tramo'], [/^(hojas?|placas?)$/, 'hoja'],
+  [/^(m2|m²|mts2|metros? cuadrados?)$/, 'm²'], [/^(kg|kgs|kilos?)$/, 'kg'], [/^(l|lts?|litros?)$/, 'L'],
+  [/^(m|mts?|metros?|ml)$/, 'm'], [/^(galon|galones|gal)$/, 'galón'], [/^(toneladas?|ton)$/, 'tonelada'],
+];
+function leerRenglon(r){
+  // "10 bultos de cemento gris" -> {cantidad: 10, unidad: 'bulto', texto: 'cemento gris'}
+  r = r.trim().replace(/^[-•*]\s*/, ''); if(!r) return null;
+  // No son cantidades: "3/8 varilla", "2x4 madera", "4 x 8 triplay"
+  const m = r.match(/^(\d{1,3}(?:,\d{3})+|\d+(?:[.,]\d+)?)(?![\d.,]|\s*[\/x×"]\s*\d|")\s*(.*)$/i);
+  if(!m) return {cantidad: 1, unidad: '', texto: r};
+  let cantidad = parseFloat(/,\d{3}(,|$)/.test(m[1]) ? m[1].replace(/,/g, '') : m[1].replace(',', '.')), resto = m[2].trim(), unidad = '';
+  const pal = resto.split(/\s+/);
+  for(const n of [3, 2, 1]){                       // "metros cuadrados" antes que "metros"
+    const cand = pal.slice(0, n).join(' ').toLowerCase();
+    const u = UNIDADES_LISTA.find(([re]) => re.test(cand));
+    if(u && pal.length > n){ unidad = u[1]; resto = pal.slice(n).join(' '); break; }
+  }
+  return {cantidad, unidad, texto: resto.replace(/^de\s+/i, '')};
+}
+const MEDIDA = {'m²': 'm²', kg: 'kg', L: 'L', m: 'm'};
+function opcionesRenglon(r, productos){
+  // Gana lo que coincide con MÁS palabras de lo escrito ("piso porcelanato" no debe proponer pegazulejo);
+  // entre esos, el más barato (por kg/L/m/m² si el renglón viene en esa medida).
+  const total = palabrasConsulta(r.texto).length || 1;
+  let cand = productos.map(p => {
+    const n = palabrasQueCoinciden(r.texto, textoProducto(p));
+    // Gana lo que ES el producto: "PISO PORCELANATO" antes que "ADHESIVO PARA PISO PORCELANATO"
+    return {p, n, puntos: n + esElProducto(r.texto, p) * 0.25};
+  }).filter(x => x.n > 0);
+  if(!cand.length) return {opciones: [], exacto: false};
+  // Si el renglón viene en m² / kg / L / m, preferir lo que se vende en esa medida (pisos en m², no adhesivos en kg).
+  const medida = MEDIDA[r.unidad];
+  if(medida && cand.some(x => x.p.unidad_presentacion === medida)) cand = cand.filter(x => x.p.unidad_presentacion === medida);
+  const max = Math.max(...cand.map(x => x.puntos));
+  const costo = p => medida && p.unidad_presentacion === medida && p.precio_por_unidad ? p.precio_por_unidad : (p.precio_por_unidad ?? p.precio);
+  const opciones = cand.filter(x => x.puntos === max).map(x => x.p).sort((a, b) => costo(a) - costo(b)).slice(0, 8);
+  return {opciones, exacto: Math.floor(max) >= total};
+}
+function empaque(nombre){
+  // Al convertir m²/kg/L/m a piezas, la unidad es el empaque, no la medida.
+  const n = quitarAcentos(nombre);
+  if(/^panel de/.test(n)) return 'hoja';
+  for(const [re, u] of [[/\bcaja/, 'caja'], [/\brollo/, 'rollo'], [/\bcubeta/, 'cubeta'], [/\b(saco|bulto)/, 'bulto'], [/\bgalon/, 'galón'], [/\bbote/, 'bote']])
+    if(re.test(n)) return u;
+  return 'pza';
+}
+function cantidadPara(r, p){
+  // 30 m² de piso en cajas de 1.44 m² -> 21 cajas
+  const medida = MEDIDA[r.unidad];
+  if(medida && p && p.unidad_presentacion === medida && p.presentacion)
+    return {cantidad: Math.ceil(r.cantidad / p.presentacion - 1e-9), unidad: empaque(p.nombre), nota: `${r.cantidad} ${medida} ÷ ${p.presentacion} ${medida}`};
+  return {cantidad: r.cantidad, unidad: r.unidad || adivinarUnidad(p ? p.nombre : r.texto), nota: ''};
+}
+let LISTA = [];
+function verPestana(p){
+  document.querySelectorAll('.pestana').forEach(b => { b.classList.toggle('activa', b.dataset.p === p); b.setAttribute('aria-selected', b.dataset.p === p); });
+  document.querySelectorAll('.buscador .panel').forEach(x => x.hidden = x.id !== 'p-' + p);
+  const foco = {tiendas: '#q', lista: '#lista-txt', catalogo: '#q-cat', manual: '#m-desc'}[p];
+  if(foco) $(foco).focus();
+}
+document.querySelectorAll('.pestana').forEach(b => b.onclick = () => verPestana(b.dataset.p));
+['#m-desc', '#m-uni', '#m-pu'].forEach(sel => $(sel).addEventListener('keydown', e => { if(e.key === 'Enter') agregarManual(); }));
+async function buscarLista(){
+  const renglones = $('#lista-txt').value.split('\n').map(leerRenglon).filter(Boolean);
+  if(!renglones.length){ $('#lista-txt').focus(); return; }
+  const sel = tiendasMarcadas().join(',');
+  if(!sel){ aviso('Marca al menos una tienda'); return; }
+  LISTA = renglones.map(r => { const s = separarColor(r.texto);
+    return {...r, texto: s.resto, color: s.color, estado: 'buscando', opciones: [], elegido: 0}; });
+  $('#btn-lista').disabled = true; pintarLista();
+  let hechos = 0, siguiente = 0;
+  async function trabajador(){             // 3 renglones a la vez para no saturar las tiendas
+    while(siguiente < LISTA.length){
+      const it = LISTA[siguiente++];
+      try{
+        const r = await api('/api/buscar?q=' + encodeURIComponent(consultaTienda(it.texto, it.color)) + '&tiendas=' + sel + extraSucursal());
+        Object.assign(it, opcionesRenglon(it, it.color ? r.productos.filter(p => enColor(p, it.color)) : r.productos));
+        it.estado = it.opciones.length ? 'ok' : r.errores.length ? 'error' : 'nada';
+        it.error = r.errores.join(' · ');
+      }catch(e){ it.estado = 'error'; it.error = e.message; }
+      ponerCantidad(it);
+      hechos++; $('#lista-estado').textContent = `${hechos} de ${LISTA.length}`; pintarLista();
+    }
+  }
+  $('#lista-estado').textContent = `0 de ${LISTA.length}`;
+  await Promise.all([trabajador(), trabajador(), trabajador()]);
+  $('#btn-lista').disabled = false;
+  $('#lista-estado').textContent = `Terminado`;
+}
+function ponerCantidad(it){
+  const c = cantidadPara(it, it.opciones[it.elegido]); it.cant = c.cantidad; it.unidadPartida = c.unidad; it.nota = c.nota;
+}
+function elegirOpcion(i, j){ LISTA[i].elegido = +j; ponerCantidad(LISTA[i]); pintarLista(); }
+function pintarLista(){
+  let total = 0;
+  const filas = LISTA.map((it, i) => {
+    const p = it.opciones[it.elegido];
+    if(p) total += p.precio * (it.cant || 0);
+    const op = it.estado === 'buscando' ? '<span class="cargando"></span> buscando…'
+      : it.estado === 'error' ? `<span style="color:var(--rojo)">${esc(it.error)}</span>`
+      : it.estado === 'nada' ? '<span class="suave">Sin resultados</span>'
+      : `<select onchange="elegirOpcion(${i}, this.value)">${it.opciones.map((o, j) => `<option value="${j}" ${j === it.elegido ? 'selected' : ''}>${esc(o.tienda_nombre)} · ${dinero(o.precio)}${o.precio_por_unidad ? ` (${dinero(o.precio_por_unidad)}/${esc(o.unidad_presentacion)})` : ''} · ${esc(o.nombre.slice(0, 55))}</option>`).join('')}</select>
+         ${!it.exacto ? '<br><span style="color:var(--ambar);font-size:12px">Revisar: no coincide del todo</span>' : ''}
+         ${p ? textoExistencias(p.extra) : ''}`;
+    return `<tr><td><b>${esc(it.texto)}</b>${it.color ? ` <span class="muestra" style="background:${it.color.hex}"></span> ${esc(it.color.nombre)}` : ''}<br><span class="suave">${it.cantidad} ${esc(it.unidad)}</span></td>
+      <td>${op}</td>
+      <td style="width:70px">${p ? `<input type="number" min="0" step="any" value="${it.cant}" onchange="LISTA[${i}].cant=num(this.value);pintarLista()" title="${esc(it.nota)}">
+        <span class="suave">${esc(it.unidadPartida)}</span>` : ''}</td>
+      <td class="num">${p ? dinero(p.precio * (it.cant || 0)) : ''}</td></tr>`;
+  }).join('');
+  const listos = LISTA.filter(it => it.opciones[it.elegido]).length;
+  $('#lista-res').innerHTML = LISTA.length ? `<div style="overflow-x:auto"><table class="tabla-lista"><tbody>${filas}</tbody></table></div>
+    <div class="fila" style="justify-content:space-between;margin-top:6px">
+      <span class="suave">Costo en tienda (con IVA): <b>${dinero(total)}</b></span>
+      <button class="btn prim" ${listos ? '' : 'disabled'} onclick="agregarLista()">Agregar ${listos} a la cotización</button></div>` : '';
+}
+let OCUPADO = false;   // evita duplicar por doble clic
+async function sinRepetir(tarea){ if(OCUPADO) return; OCUPADO = true; try{ await tarea(); } finally{ OCUPADO = false; } }
+const agregarLista = () => sinRepetir(async () => {
+  let n = 0;
+  for(const it of LISTA){
+    const p = it.opciones[it.elegido]; if(!p || !(it.cant > 0)) continue;
+    try{
+      const prod = await api('/api/productos', {method:'POST', body: JSON.stringify({
+        nombre: p.nombre, unidad: it.unidadPartida, costo: p.precio, tienda: p.tienda, sku: p.sku, url: p.url, imagen: p.imagen, tipo: 'material'})});
+      partidas.push({producto_id: prod.id, descripcion: nombreConColor(p, it.color), unidad: it.unidadPartida, cantidad: it.cant, costo: prod.costo, precio_unitario: prod.precio_venta});
+      n++;
+    }catch(e){ aviso('Error con ' + it.texto + ': ' + e.message); }
+  }
+  if(n) despuesDeAgregar(`${n} ${n === 1 ? 'material agregado' : 'materiales agregados'} a la cotización`);
+});
+
+async function cargarAtajos(){
+  try{
+    const t = await api('/api/busquedas/frecuentes?limite=8');
+    $('#atajos').innerHTML = t.length ? '<span class="suave" style="align-self:center">Frecuentes:</span>' + t.map(x =>
+      `<button class="atajo" onclick='$("#q").value=${JSON.stringify(x).replace(/'/g, "&#39;")};buscar()'>${esc(x)}</button>`).join('') : '';
+  }catch{}
+}
+function textoExistencias(ex){
+  if(!ex) return '';
+  let t = '';
+  if(ex.existencias_ilimitadas) t = '<b style="color:var(--verde)">Disponible en tienda</b>';
+  else if(ex.existencias != null) t = ex.existencias > 0 ? `<b style="color:var(--verde)">${ex.existencias} en tienda</b>` : '<b style="color:var(--rojo)">Agotado en tienda</b>';
+  if(ex.existencias_zona != null) t += `${t ? ' · ' : ''}${ex.existencias_zona} en la zona`;
+  return t ? `<br><span class="suave">${t}</span>` : '';
+}
+const SUCURSALES_HD = {};
+// ---------- mapa de tiendas ----------
+const MAPA = {mapa: null, marcas: {}, lista: [], ocultas: new Set(), poniendo: false};
+function cargarLeaflet(){
+  if(window.L) return Promise.resolve();
+  return new Promise((ok, mal) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload = ok; js.onerror = () => mal(new Error('no se pudo cargar el mapa (¿hay internet?)'));
+    document.head.appendChild(js);
+  });
+}
+// Logos tomados de la página de cada tienda. "ancho" = logotipo horizontal.
+const LOGO_TIENDA = {homedepot: ['homedepot.svg', ''], construrama: ['construrama.png', ''], comex: ['comex.svg', 'ancho'], costco: ['costco.png', 'ancho']};
+const logoTienda = c => LOGO_TIENDA[c] ? `<img src="tiendas/${LOGO_TIENDA[c][0]}" class="${LOGO_TIENDA[c][1]}" alt="${esc(nombreTienda(c))}">` : '';
+const PUEBLA = [[18.985, -98.26], [19.075, -98.155]];
+const claveSuc = t => t.tienda + '-' + t.id;
+async function abrirMapa(){
+  $('#modal-mapa').hidden = false;
+  try{
+    await cargarLeaflet();
+    if(!MAPA.mapa){
+      MAPA.mapa = L.map('mapa').fitBounds(PUEBLA);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(MAPA.mapa);
+      const alMover = () => { $('#mapa').classList.toggle('lejos', MAPA.mapa.getZoom() < 14); despejarMapa(); pintarListaSucursales(); };
+      MAPA.mapa.on('moveend', alMover).on('click', e => { if(MAPA.poniendo) formularioSucursal(e.latlng); });
+      await cargarSucursales(); alMover();
+    }
+    setTimeout(() => MAPA.mapa.invalidateSize(), 50);
+    pintarListaSucursales();
+  }catch(e){ $('#mapa-lista').innerHTML = `<p class="vacio">${esc(e.message)}</p>`; }
+}
+async function cargarSucursales(){
+  MAPA.lista = await api('/api/sucursales');
+  Object.values(MAPA.marcas).forEach(m => m.remove()); MAPA.marcas = {};
+  MAPA.lista.forEach(t => {
+    if(t.tienda === 'homedepot' && !t.propia) SUCURSALES_HD[t.id] = t.nombre;
+    MAPA.marcas[claveSuc(t)] = L.marker([t.lat, t.lon], {title: t.nombre, zIndexOffset: t.tienda === 'comex' ? 0 : 5000,
+        icon: L.divIcon({className: 'pin-tienda', iconSize: [0, 0], popupAnchor: [0, -26], html: `<span>${logoTienda(t.tienda) || esc(t.nombre.slice(0, 22))}</span>`})})
+      .bindPopup(() => popupSucursal(t)).on('click', () => marcarSucursal(claveSuc(t)));
+  });
+  const hay = tiendas.map(x => x.clave).filter(x => MAPA.lista.some(t => t.tienda === x));
+  $('#mapa-filtros').innerHTML = hay.map(x => `<label><input type="checkbox" value="${x}" ${MAPA.ocultas.has(x) ? '' : 'checked'} onchange="filtrarMapa(this)">
+    ${logoTienda(x) ? `<span class="logo-tienda">${logoTienda(x)}</span>` : ''}${esc(nombreTienda(x))} <span class="suave">(${MAPA.lista.filter(t => t.tienda === x).length})</span></label>`).join('');
+  mostrarMarcas();
+}
+function mostrarMarcas(){
+  MAPA.lista.forEach(t => { const m = MAPA.marcas[claveSuc(t)]; if(MAPA.ocultas.has(t.tienda)) m.remove(); else m.addTo(MAPA.mapa); });
+  despejarMapa();
+}
+// De lejos los logos se enciman: se dibujan solo los que caben (las cadenas con pocas tiendas siempre). Al acercarse salen todos.
+function despejarMapa(){
+  const cerca = MAPA.mapa.getZoom() >= 15, puestos = [];
+  MAPA.escondidas = 0;
+  [...MAPA.lista].sort((a, b) => (a.tienda === 'comex') - (b.tienda === 'comex')).forEach(t => {
+    const el = MAPA.marcas[claveSuc(t)].getElement(); if(!el || MAPA.ocultas.has(t.tienda)) return;
+    const p = MAPA.mapa.latLngToContainerPoint([t.lat, t.lon]);
+    const choca = !cerca && t.tienda === 'comex' && puestos.some(q => Math.abs(q.x - p.x) < 52 && Math.abs(q.y - p.y) < 24);
+    el.style.display = choca ? 'none' : '';
+    if(!choca) puestos.push(p); else if(MAPA.mapa.getBounds().contains([t.lat, t.lon])) MAPA.escondidas++;
+  });
+}
+function filtrarMapa(c){ MAPA.ocultas[c.checked ? 'delete' : 'add'](c.value); mostrarMarcas(); pintarListaSucursales(); }
+// Tiendas que agrega el usuario: clic en el mapa y llenar los datos.
+function agregarSucursal(si = !MAPA.poniendo){
+  MAPA.poniendo = si; $('#mapa').classList.toggle('poniendo', si); $('#btn-nueva-suc').textContent = si ? 'Cancelar' : 'Agregar tienda';
+  if(si) aviso('Haz clic en el mapa donde está la tienda');
+}
+function formularioSucursal(p){
+  agregarSucursal(false);
+  MAPA.punto = p;
+  L.popup().setLatLng(p).setContent(`<div class="form-suc"><select id="s-tienda" aria-label="Tienda">${tiendas.map(t =>
+      `<option value="${t.clave}" ${t.clave === 'construrama' ? 'selected' : ''}>${esc(t.nombre)}</option>`).join('')}</select>
+    <input id="s-nombre" placeholder="Nombre"><input id="s-dir" placeholder="Dirección (opcional)"><input id="s-tel" placeholder="Teléfono (opcional)">
+    <button class="btn chico prim" onclick="guardarSucursal()">Guardar</button></div>`).openOn(MAPA.mapa);
+}
+const guardarSucursal = () => sinRepetir(async () => {
+  try{
+    await api('/api/sucursales', {method: 'POST', body: JSON.stringify({tienda: $('#s-tienda').value, nombre: $('#s-nombre').value,
+      direccion: $('#s-dir').value, telefono: $('#s-tel').value, lat: MAPA.punto.lat, lon: MAPA.punto.lng})});
+    MAPA.mapa.closePopup(); await cargarSucursales(); pintarListaSucursales(); aviso('Tienda agregada');
+  }catch(e){ aviso(e.message); }
+});
+async function borrarSucursal(id){
+  if(!confirm('¿Quitar esta tienda del mapa?')) return;
+  await api('/api/sucursales/' + id, {method: 'DELETE'}); MAPA.mapa.closePopup(); await cargarSucursales(); pintarListaSucursales();
+}
+function cerrarMapa(){ $('#modal-mapa').hidden = true; }
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#modal-mapa').hidden) cerrarMapa(); });
+function tiendaActivaHD(){ return BUSQ.hd || String(CFG.homedepot_tienda_id || ''); }
+function popupSucursal(t){
+  const q = $('#q').value.trim(), esHD = t.tienda === 'homedepot' && !t.propia;
+  return `<b>${esc(t.nombre)}</b>${esHD ? ` <span class="suave">#${esc(t.id)}</span>` : ''}<br><span class="suave">${[t.direccion, t.ciudad, t.telefono].filter(Boolean).map(esc).join('<br>')}</span>
+    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center">
+      ${esHD ? `<button class="btn chico prim" onclick="verProductosEn('${esc(t.id)}')">${q ? `Ver "${esc(q.slice(0, 20))}" aquí` : 'Ver productos aquí'}</button>
+      <button class="btn chico" onclick="usarSiempre('${esc(t.id)}')">Usar siempre</button>` : ''}
+      <a href="https://www.google.com/maps/dir/?api=1&destination=${t.lat},${t.lon}" target="_blank" rel="noopener">Cómo llegar</a>
+      ${t.propia ? `<button class="btn chico peligro" onclick="borrarSucursal(${t.propia})">Quitar</button>` : ''}</div>`;
+}
+// La lista enseña solo lo que se ve en el mapa en ese momento.
+function pintarListaSucursales(){
+  if(!MAPA.mapa) return;
+  const activa = 'homedepot-' + tiendaActivaHD(), zona = MAPA.mapa.getBounds(), orden = tiendas.map(t => t.clave);
+  const ver = MAPA.lista.filter(t => !MAPA.ocultas.has(t.tienda) && zona.contains([t.lat, t.lon]))
+    .sort((a, b) => orden.indexOf(a.tienda) - orden.indexOf(b.tienda) || a.nombre.localeCompare(b.nombre));
+  $('#mapa-lista').innerHTML = (MAPA.escondidas ? `<p class="suave" style="margin:8px 12px">Acerca el mapa para ver ${MAPA.escondidas} Comex más.</p>` : '') + (ver.map(t => `
+    <div class="suc${claveSuc(t) === activa ? ' activa' : ''}" data-suc="${esc(claveSuc(t))}" onclick="enfocarSucursal(this.dataset.suc)">
+      ${logoTienda(t.tienda) ? `<span class="logo-tienda">${logoTienda(t.tienda)}</span>` : ''}
+      <div><b>${esc(t.nombre)}</b> ${t.tienda === 'homedepot' && t.id === String(CFG.homedepot_tienda_id) ? '<span class="etq">predeterminada</span>' : ''}
+      ${t.tienda === 'homedepot' && t.id === BUSQ.hd ? '<span class="etq verde">viendo</span>' : ''}<br>
+      <span class="suave">${[t.direccion, t.ciudad].filter(Boolean).map(esc).join(', ')}</span></div></div>`).join('') || '<p class="vacio">No hay tiendas en esta parte del mapa.</p>');
+}
+function marcarSucursal(k){ document.querySelectorAll('.suc').forEach(x => x.classList.toggle('activa', x.dataset.suc === k)); }
+function enfocarSucursal(k){
+  const m = MAPA.marcas[k]; if(!m) return;
+  MAPA.mapa.setView(m.getLatLng(), 15, {animate: false}); m.openPopup(); marcarSucursal(k);
+}
+function verProductosEn(id){
+  BUSQ.hd = id === String(CFG.homedepot_tienda_id) ? '' : id;
+  const hd = document.querySelector('#tiendas-check input[value="homedepot"]'); if(hd) hd.checked = true;
+  cerrarMapa();
+  if($('#q').value.trim()) buscar(); else { $('#q').focus(); aviso('Busca un material: verás precios y existencias de ' + nombreSucursalHD(id)); pintarResultados(); }
+}
+async function usarSiempre(id){
+  const t = MAPA.lista.find(x => x.tienda === 'homedepot' && x.id === id); if(!t) return;
+  await api('/api/config', {method:'PUT', body: JSON.stringify({homedepot_tienda_id: id, homedepot_tienda_nombre: t.nombre + ', ' + t.ciudad})});
+  CFG = await api('/api/config'); BUSQ.hd = '';
+  pintarListaSucursales(); MAPA.marcas[claveSuc(t)].setPopupContent(popupSucursal(t));
+  aviso('Home Depot ' + t.nombre + ' es ahora la tienda predeterminada');
+  if($('#q').value.trim()) buscar();
+}
+const nombreSucursalHD = id => SUCURSALES_HD[id] || ('#' + id);
+async function agregarDeTienda(i, boton){
+  const p = resultados[i];
+  const unidad = adivinarUnidad(p.nombre);   // se puede cambiar en la tabla de la cotización
+  if(boton){ boton.disabled = true; boton.textContent = 'Agregando…'; }
+  try{
+    const prod = await api('/api/productos', {method:'POST', body: JSON.stringify({
+      nombre: p.nombre, unidad, costo: p.precio, tienda: p.tienda, sku: p.sku, url: p.url, imagen: p.imagen, tipo: 'material'})});
+    partidas.push({producto_id: prod.id, descripcion: nombreElegido(p), unidad, cantidad: 1, costo: prod.costo, precio_unitario: prod.precio_venta});
+    despuesDeAgregar('Agregado a la cotización');
+    if(boton){ boton.classList.add('listo'); boton.textContent = 'Agregado'; boton.disabled = false;
+      setTimeout(() => { boton.classList.remove('listo'); boton.textContent = 'Agregar otro'; }, 2500); }
+  }catch(e){ aviso('Error: ' + e.message); if(boton){ boton.disabled = false; boton.textContent = 'Agregar'; } }
+}
+function despuesDeAgregar(msg){
+  pintarPartidas();
+  const tr = $('#partidas').lastElementChild;
+  if(tr){ tr.classList.add('nueva'); if(tr.previousElementSibling) tr.previousElementSibling.classList.add('nueva'); if(innerWidth > 980) tr.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+  if(msg) aviso(msg);
+}
+function adivinarUnidad(n){
+  n = separarMedida(quitarAcentos(n));
+  if(/^(panel de|hoja|tablaroca|triplay|durock)/.test(n)) return 'hoja';
+  if(/^(tornillo|pija|clavo|taquete)/.test(n)) return 'paquete';
+  if(/^(poste|canal|perfil|esquinero|angulo|varilla|tubo|espatula|llana|lija|rodillo|brocha)/.test(n)) return 'pza';
+  if(/^cinta/.test(n)) return 'rollo';
+  if(/\bcaja\b/.test(n) && /compuesto|redimix|ready mix/.test(n)) return 'caja';
+  const l = n.match(/(\d+(?:\.\d+)?) (?:l|lts?|litros?)\b/);           // pintura, sellador, impermeabilizante
+  if(l) return +l[1] >= 15 ? 'cubeta' : +l[1] >= 3 && +l[1] <= 5 ? 'galón' : 'pza';
+  if(/cubeta/.test(n)) return 'cubeta';
+  if(/galon/.test(n)) return 'galón';
+  if(/cemento|mortero|\bcal\b|pegazulejo|adhesivo|yeso|estuco|boquilla|junteador|bulto|saco/.test(n)) return 'bulto';
+  if(/azulejo|piso|loseta|porcelanato/.test(n)) return 'm²';
+  return 'pza';
+}
+
+// ---------- catálogo dentro del cotizador ----------
+let tCat;
+function buscarCatalogo(){
+  clearTimeout(tCat);
+  tCat = setTimeout(async () => {
+    const q = $('#q-cat').value.trim();
+    if(!q){ $('#res-cat').innerHTML = ''; return; }
+    const prods = await api('/api/productos?q=' + encodeURIComponent(q));
+    $('#res-cat').innerHTML = prods.length ? '<table><tbody>' + prods.slice(0, 30).map(p => `
+      <tr><td>${esc(p.nombre)} <span class="suave">· ${esc(p.unidad)}</span></td>
+      <td class="num">${dinero(p.precio_venta)}</td>
+      <td class="num"><button class="btn chico" onclick='agregarDeCatalogo(${JSON.stringify(p).replace(/'/g, "&#39;")})'>Agregar</button></td></tr>`).join('') + '</tbody></table>'
+      : '<p class="vacio">Nada guardado con ese nombre.</p>';
+  }, 250);
+}
+function agregarDeCatalogo(p, conColor){
+  // Mano de obra: en el catálogo "costo" es el precio de venta con IVA; aquí no es un gasto.
+  const costo = p.tipo === 'mano_obra' ? 0 : p.costo;
+  partidas.push({producto_id: p.id, descripcion: conColor ? nombreElegido(p) : p.nombre, unidad: p.unidad, cantidad: 1, costo, precio_unitario: p.precio_venta});
+  despuesDeAgregar('Agregado a la cotización');
+}
+const agregarManual = () => sinRepetir(async () => {
+  const desc = $('#m-desc').value.trim(), unidad = $('#m-uni').value.trim() || 'servicio', pu = num($('#m-pu').value);
+  if(!desc){ $('#m-desc').focus(); return; }
+  let producto_id = null;
+  if($('#m-guardar').checked){
+    // Mano de obra: el precio capturado es el precio de venta (margen 0, costo = precio con IVA)
+    try{
+      const prod = await api('/api/productos', {method:'POST', body: JSON.stringify({
+        nombre: desc, unidad, tipo: 'mano_obra', costo: centavos(pu * (1 + iva()/100)), margen: 0, tienda: 'manual'})});
+      producto_id = prod.id;
+    }catch(e){ aviso('Error: ' + e.message); return; }
+  }
+  partidas.push({producto_id, descripcion: desc, unidad, cantidad: 1, costo: 0, precio_unitario: pu});
+  $('#m-desc').value = ''; $('#m-pu').value = '';
+  despuesDeAgregar('Agregado a la cotización'); $('#m-desc').focus();
+});
+
+// ---------- partidas ----------
+function ajustarAlto(t){ t.style.height = 'auto'; if(t.scrollHeight) t.style.height = t.scrollHeight + 2 + 'px'; }
+function pintarPartidas(){
+  const tb = $('#partidas');
+  if(!partidas.length){ tb.innerHTML = '<tr><td colspan="5" class="vacio">Sin conceptos.</td></tr>'; recalcular(); return; }
+  // Dos renglones por concepto: la descripción completa arriba (con el color) y los números abajo.
+  tb.innerHTML = partidas.map((p, i) => `<tr class="p-desc"><td colspan="5"><div>
+      <textarea rows="1" aria-label="Descripción" oninput="partidas[${i}].descripcion=this.value.replace(/\\n/g,' ');ajustarAlto(this)">${esc(p.descripcion)}</textarea>
+      <button class="btn chico peligro" title="Quitar" onclick="partidas.splice(${i},1);pintarPartidas()">Quitar</button></div></td></tr>
+    <tr class="p-num"><td style="width:22%"><input aria-label="Unidad" value="${esc(p.unidad)}" oninput="partidas[${i}].unidad=this.value"></td>
+    <td style="width:18%"><input aria-label="Cantidad" type="number" step="0.01" value="${p.cantidad}" oninput="partidas[${i}].cantidad=num(this.value);recalcular()" style="text-align:right"></td>
+    <td class="num suave">${p.costo ? dinero(p.costo) : ''}</td>
+    <td style="width:22%"><input aria-label="Precio unitario" type="number" step="0.01" value="${p.precio_unitario}" oninput="partidas[${i}].precio_unitario=num(this.value);recalcular()" style="text-align:right"></td>
+    <td class="num" id="imp-${i}"></td></tr>`).join('');
+  tb.querySelectorAll('textarea').forEach(ajustarAlto);
+  recalcular();
+}
+function recalcular(){
+  const ivaP = iva(), d = desglosar();
+  let sub = 0, costo = 0;
+  partidas.forEach((p, i) => {
+    let pu = num(p.precio_unitario);
+    if(!d){ pu *= 1 + ivaP/100; if(redondearImporte()) pu = centavos(pu); }
+    const imp = centavos(num(p.cantidad) * pu); sub += imp; costo += num(p.costo) * num(p.cantidad);
+    const c = document.getElementById('imp-' + i); if(c) c.textContent = dinero(imp);
+  });
+  const descP = num($('#c-desc').value), antP = num($('#c-anticipo').value);
+  const desc = centavos(sub * descP / 100), base = sub - desc, ivaM = d ? centavos(base * ivaP / 100) : 0, total = base + ivaM;
+  const ventaSI = d ? base : base / (1 + ivaP/100), ganancia = ventaSI - costo / (1 + ivaP/100);
+  $('#totales').innerHTML = `
+    <div><span>Subtotal</span><span>${dinero(sub)}</span></div>
+    ${desc ? `<div><span>Descuento</span><span>-${dinero(desc)}</span></div>` : ''}
+    ${d ? `<div><span>IVA ${ivaP}%</span><span>${dinero(ivaM)}</span></div>` : ''}
+    <div class="gran"><span>Total</span><span>${dinero(total)}</span></div>
+    ${antP ? `<div class="suave"><span>Anticipo ${antP}%</span><span>${dinero(total * antP / 100)}</span></div>` : ''}
+    <div class="suave" title="No sale en el PDF"><span>Ganancia estimada</span><span style="color:${ganancia >= 0 ? 'var(--verde)' : 'var(--rojo)'}">${dinero(ganancia)}</span></div>`;
+  $('#barra-total').textContent = `${partidas.length} ${partidas.length === 1 ? 'concepto' : 'conceptos'}, ${dinero(total)}`;
+  barraCotizacion();
+  $('#nota-precios').textContent = d ? 'Precios unitarios sin IVA. El costo es el precio de tienda (con IVA).' : 'Los precios se mostrarán con IVA incluido en el PDF.';
+}
+
+// ---------- guardar / abrir cotización ----------
+function datosCot(){
+  return {
+    cliente_nombre: $('#c-nombre').value, cliente_telefono: $('#c-tel').value, cliente_correo: $('#c-correo').value,
+    cliente_direccion: $('#c-dir').value, obra: $('#c-obra').value, notas: $('#c-notas').value,
+    descuento_pct: num($('#c-desc').value), anticipo_pct: num($('#c-anticipo').value), estado: $('#estado-cot').value,
+    partidas: partidas.map(p => ({...p, cantidad: num(p.cantidad), precio_unitario: num(p.precio_unitario), costo: num(p.costo)}))
+  };
+}
+async function guardarDatos(){
+  const c = cotId ? await api('/api/cotizaciones/' + cotId, {method:'PUT', body: JSON.stringify(datosCot())})
+                  : await api('/api/cotizaciones', {method:'POST', body: JSON.stringify(datosCot())});
+  cotId = c.id; mostrarFolio(c.folio); aviso('Cotización ' + c.folio + ' guardada');
+  return c;
+}
+const guardar = verPdf => sinRepetir(async () => {
+  if(!partidas.length){ aviso('Agrega al menos un concepto'); return; }
+  const pestana = verPdf ? window.open('', '_blank') : null;
+  try{
+    const c = await guardarDatos();
+    if(pestana) pestana.location = `/api/cotizaciones/${c.id}/pdf`;
+  }catch(e){ if(pestana) pestana.close(); aviso('Error: ' + e.message); }
+});
+// ---------- compartir el PDF ----------
+// WhatsApp y el correo no dejan que una página adjunte archivos: se guarda el PDF y se abre el mensaje escrito.
+let COMP = null;
+const compartirActual = () => sinRepetir(async () => {
+  if(!partidas.length){ aviso('Agrega al menos un concepto'); return; }
+  try{ await compartir((await guardarDatos()).id); }catch(e){ aviso('Error: ' + e.message); }
+});
+async function compartir(id){
+  let c;
+  try{ c = await api('/api/cotizaciones/' + id); }catch(e){ aviso('Error: ' + e.message); return; }
+  COMP = {id, folio: c.folio, nombre: (c.cliente_nombre || '').trim(), tel: telWhatsApp(c.cliente_telefono), correo: (c.cliente_correo || '').trim()};
+  $('#titulo-compartir').textContent = 'Compartir ' + c.folio;
+  $('#compartir-para').textContent = [COMP.nombre || 'Sin nombre de cliente', c.cliente_telefono, COMP.correo].filter(Boolean).join(', ');
+  $('#compartir-otra').hidden = true;
+  $('#modal-compartir').hidden = false; $('#compartir-wa').focus();
+  if(!navigator.canShare) return;       // el PDF se prepara antes: compartir tiene que salir directo del clic
+  const actual = COMP;
+  try{
+    const r = await fetch(`/api/cotizaciones/${id}/pdf`);
+    if(!r.ok) return;
+    const archivo = new File([await r.blob()], `Cotizacion ${c.folio}.pdf`, {type: 'application/pdf'});
+    if(COMP === actual && navigator.canShare({files: [archivo]})){ COMP.archivo = archivo; $('#compartir-otra').hidden = false; compartirEnTelefono(); }
+  }catch(e){ /* quedan los otros botones */ }
+}
+// El teléfono sí manda el archivo a WhatsApp o al correo: ese botón va primero.
+function compartirEnTelefono(){
+  if(!matchMedia('(pointer:coarse)').matches) return;
+  const b = $('#compartir-otra'); b.textContent = 'Enviar el PDF'; b.classList.add('prim'); $('#compartir-wa').classList.remove('prim');
+  b.parentNode.prepend(b); $('#compartir-nota').textContent = 'Enviar el PDF lo manda ya adjunto por WhatsApp, correo u otra aplicación.';
+}
+function cerrarCompartir(){ $('#modal-compartir').hidden = true; COMP = null; }
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#modal-compartir').hidden) cerrarCompartir(); });
+function telWhatsApp(t){
+  const n = (t || '').replace(/\D/g, '');
+  if(n.length === 10) return '52' + n;                              // celular de México sin lada de país
+  if(n.length === 13 && n.startsWith('521')) return '52' + n.slice(3);
+  return n.length >= 11 && n.length <= 15 ? n : '';                 // incompleto: WhatsApp pregunta a quién
+}
+const textoCompartir = () => `Hola${COMP.nombre ? ' ' + COMP.nombre : ''}, le comparto la cotización ${COMP.folio}.`;
+function compartirPor(medio){
+  const texto = encodeURIComponent(textoCompartir());
+  if(medio === 'whatsapp') window.open(`https://wa.me/${COMP.tel}?text=${texto}`, '_blank', 'noopener');
+  descargarPdf(COMP.id);
+  if(medio === 'correo'){
+    const url = `mailto:${encodeURIComponent(COMP.correo).replace('%40', '@')}?subject=${encodeURIComponent('Cotización ' + COMP.folio)}&body=${texto}`;
+    setTimeout(() => { location.href = url; }, 800);                // dos navegaciones juntas cancelan la descarga
+  }
+  aviso(medio === 'archivo' ? 'PDF guardado' : 'PDF guardado. Adjúntalo en el mensaje');
+  cerrarCompartir();
+}
+function descargarPdf(id){
+  const a = document.createElement('a');
+  a.href = `/api/cotizaciones/${id}/pdf?descargar=true`;
+  document.body.append(a); a.click(); a.remove();
+}
+async function compartirOtra(){
+  try{ await navigator.share({files: [COMP.archivo], title: 'Cotización ' + COMP.folio, text: textoCompartir()}); cerrarCompartir(); }
+  catch(e){ if(e.name !== 'AbortError') aviso('No se pudo compartir. Usa otro de los botones.'); }
+}
+function mostrarFolio(f){ $('#folio-cot').hidden = !f; $('#folio-cot').textContent = f || ''; $('#titulo-cot').textContent = f ? 'Editando cotización' : 'Nueva cotización'; }
+function nuevaCotizacion(){
+  cotId = null; partidas = []; mostrarFolio(null);
+  ['#c-nombre','#c-tel','#c-correo','#c-dir','#c-obra','#c-notas'].forEach(s => $(s).value = '');
+  $('#c-desc').value = 0; $('#c-anticipo').value = CFG.anticipo_pct || 50; $('#estado-cot').value = 'borrador';
+  pintarPartidas();
+}
+async function abrirCotizacion(id){
+  const c = await api('/api/cotizaciones/' + id);
+  cotId = c.id; mostrarFolio(c.folio);
+  $('#c-nombre').value = c.cliente_nombre; $('#c-tel').value = c.cliente_telefono; $('#c-correo').value = c.cliente_correo;
+  $('#c-dir').value = c.cliente_direccion; $('#c-obra').value = c.obra; $('#c-notas').value = c.notas;
+  $('#c-desc').value = c.descuento_pct; $('#c-anticipo').value = c.anticipo_pct; $('#estado-cot').value = c.estado;
+  partidas = c.partidas.map(p => ({producto_id: p.producto_id, descripcion: p.descripcion, unidad: p.unidad, cantidad: p.cantidad, costo: p.costo, precio_unitario: p.precio_unitario}));
+  irA('cotizar'); pintarPartidas();   // visible primero: el alto de la descripción se mide en pantalla
+}
+
+// ---------- lista de cotizaciones ----------
+const ETQ = {borrador: '', enviada: 'ambar', aceptada: 'verde', rechazada: 'rojo'};
+async function cargarCotizaciones(){
+  const cots = await api('/api/cotizaciones');
+  $('#lista-cot').innerHTML = cots.length ? cots.map(c => `<tr>
+    <td><b>${esc(c.folio)}</b></td><td>${esc(c.fecha)}</td><td>${esc(c.cliente_nombre)}</td>
+    <td class="suave">${esc((c.obra || '').slice(0, 60))}</td>
+    <td><span class="etq ${ETQ[c.estado] || ''}">${esc(c.estado)}</span></td>
+    <td class="num"><b>${dinero(c.total)}</b></td>
+    <td class="num todo"><div class="fila" style="justify-content:flex-end;flex-wrap:nowrap">
+      <button class="btn chico" onclick="abrirCotizacion(${c.id})">Abrir</button>
+      <button class="btn chico" onclick="window.open('/api/cotizaciones/${c.id}/pdf')">PDF</button>
+      <button class="btn chico" onclick="compartir(${c.id})">Compartir</button>
+      <button class="btn chico" onclick="duplicar(${c.id})">Duplicar</button>
+      <button class="btn chico peligro" onclick="borrarCot(${c.id}, '${esc(c.folio)}')">Borrar</button></div></td></tr>`).join('')
+    : '<tr><td colspan="7" class="vacio">Todavía no hay cotizaciones.</td></tr>';
+}
+async function duplicar(id){ const c = await api(`/api/cotizaciones/${id}/duplicar`, {method:'POST'}); aviso('Copia creada: ' + c.folio); abrirCotizacion(c.id); }
+async function borrarCot(id, folio){ if(!confirm('¿Borrar la cotización ' + folio + '? No se puede deshacer.')) return; await api('/api/cotizaciones/' + id, {method:'DELETE'}); if(cotId === id) nuevaCotizacion(); cargarCotizaciones(); }
+
+// ---------- listas de precios de proveedores ----------
+async function cargarProveedores(){
+  const lista = await api('/api/proveedores');
+  $('#prov-existentes').innerHTML = lista.map(p => `<option value="${esc(p.proveedor)}">`).join('');
+  $('#tabla-prov').innerHTML = lista.length ? lista.map(p => `<tr><td>${esc(p.proveedor)}</td><td class="num">${p.productos}</td>
+      <td class="suave">${esc(p.importado || '')}</td>
+      <td><button class="btn chico" onclick="borrarLista(this.dataset.p)" data-p="${esc(p.proveedor)}">Borrar</button></td></tr>`).join('')
+    : '<tr><td colspan="4" class="suave">Todavía no hay listas importadas.</td></tr>';
+}
+async function importarLista(){
+  const nombre = $('#prov-nombre').value.trim(), f = $('#prov-archivo').files[0];
+  if(!nombre){ aviso('Escribe el nombre del proveedor'); return; }
+  if(!f){ aviso('Elige el archivo de la lista'); return; }
+  const fd = new FormData(); fd.append('archivo', f); fd.append('proveedor', nombre); fd.append('con_iva', $('#prov-iva').value);
+  const b = $('#btn-prov'); b.disabled = true; b.textContent = 'Importando…';
+  try{
+    const r = await api('/api/proveedores/importar', {method:'POST', body: fd});
+    $('#prov-resultado').innerHTML = `<div class="tarjeta" style="background:var(--verde-s)">
+      <b>${esc(r.proveedor)}: ${r.importados} productos importados</b>${r.omitidos ? ` <span class="suave">(${r.omitidos} renglones sin precio o sin nombre se saltaron)</span>` : ''}
+      <div class="suave" style="margin-top:4px">Revisa que estén bien leídos:</div>
+      ${r.ejemplos.map(e => `<div>${esc(e.nombre)}${e.unidad ? ` <span class="suave">(${esc(e.unidad)})</span>` : ''}: <b>${dinero(e.precio)}</b></div>`).join('')}</div>`;
+    $('#prov-archivo').value = '';
+    cargarProveedores();
+  }catch(e){ $('#prov-resultado').innerHTML = `<div class="tarjeta" style="color:var(--rojo)">${esc(e.message)}</div>`; }
+  b.disabled = false; b.textContent = 'Importar lista';
+}
+async function borrarLista(nombre){
+  if(!confirm(`¿Borrar la lista de "${nombre}"? Los productos que ya guardaste en el catálogo se quedan.`)) return;
+  await api('/api/proveedores/' + encodeURIComponent(nombre), {method:'DELETE'});
+  aviso('Lista borrada'); cargarProveedores();
+}
+
+// ---------- catálogo ----------
+let tFil;
+function cargarCatalogo(){ clearTimeout(tFil); tFil = setTimeout(_cargarCatalogo, 200); }
+async function _cargarCatalogo(){
+  const prods = await api('/api/productos?q=' + encodeURIComponent($('#f-cat').value));
+  CFG = await api('/api/config');               // la revisión diaria pudo correr con la página abierta
+  $('#ult-act').textContent = CFG.ultima_actualizacion ? `Última revisión: ${CFG.ultima_actualizacion.replace('T', ' ')} (${CFG.ultimo_resultado || ''})` : '';
+  $('#tabla-cat').innerHTML = prods.length ? prods.map(p => {
+    let cambio = '';
+    if(p.precio_anterior != null && p.precio_anterior !== p.costo){
+      const pct = (p.costo - p.precio_anterior) / p.precio_anterior * 100;
+      cambio = `<br><span class="etq ${pct > 0 ? 'rojo' : 'verde'}">${pct > 0 ? '+' : '−'}${Math.abs(pct).toFixed(1)}%</span>`;
+    }
+    return `<tr>
+      <td class="todo"><div class="prod">${p.imagen ? `<img src="${esc(p.imagen)}" loading="lazy" decoding="async" alt="">` : ''}
+        <div>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.nombre)}</a>` : esc(p.nombre)}<br>
+        <span class="suave">${esc(p.tienda === 'proveedores' && p.sku ? p.sku.split('|')[0] : p.tienda)}${p.sku ? ' · SKU ' + esc(skuVisible(p.sku)) : ''}</span></div></div></td>
+      <td><span class="etq">${p.tipo === 'mano_obra' ? 'Mano de obra' : esc(p.tipo)}</span></td>
+      <td data-t="Unidad" style="width:90px"><input value="${esc(p.unidad)}" onchange="editarProd(${p.id}, {unidad: this.value})"></td>
+      ${p.tipo === 'mano_obra' ? `
+      <td></td><td></td>
+      <td class="num" data-t="Precio venta" style="width:120px"><input type="number" step="0.01" value="${p.precio_venta}" style="text-align:right" title="Precio de venta sin IVA"
+          onchange="editarProd(${p.id}, {costo: centavos(num(this.value) * (1 + iva()/100)), margen: 0})"><br><span class="suave">sin IVA</span></td>` : `
+      <td class="num" data-t="Costo" style="width:120px"><input type="number" step="0.01" value="${p.costo}" style="text-align:right" onchange="editarProd(${p.id}, {costo: num(this.value)})">${cambio}</td>
+      <td data-t="Margen %" style="width:95px"><input type="number" step="1" value="${p.margen ?? ''}" placeholder="${esc(CFG.margen_pct)}" style="text-align:right" onchange="editarProd(${p.id}, {margen: this.value === '' ? null : num(this.value)})"></td>
+      <td class="num"><b>${dinero(p.precio_venta)}</b><br><span class="suave">sin IVA</span></td>`}
+      <td class="suave">${esc((p.actualizado || '').slice(0, 16))}</td>
+      <td><button class="btn chico peligro" onclick="borrarProd(${p.id})">Borrar</button></td></tr>`;
+  }).join('') : '<tr><td colspan="8" class="vacio">Aún no hay productos. Agrega desde el buscador de la cotización.</td></tr>';
+}
+async function editarProd(id, cambios){
+  const prods = await api('/api/productos'); const p = prods.find(x => x.id === id); if(!p) return;
+  await api('/api/productos/' + id, {method:'PUT', body: JSON.stringify({...p, ...cambios})});
+  aviso('Guardado'); _cargarCatalogo();
+}
+async function borrarProd(id){ if(!confirm('¿Quitar este producto del catálogo?')) return; await api('/api/productos/' + id, {method:'DELETE'}); _cargarCatalogo(); }
+async function actualizarPrecios(){
+  const b = $('#btn-act'); b.disabled = true; b.innerHTML = '<span class="cargando"></span> Revisando tiendas…';
+  try{
+    const r = await api('/api/productos/actualizar-precios', {method:'POST'});
+    $('#cambios').innerHTML = `<div class="tarjeta" style="background:var(--sutil)">
+      <b>Revisados: ${r.revisados}</b> · Sin cambio: ${r.sin_cambio} · Cambiaron: ${r.cambios.length}
+      ${r.cambios.map(c => `<div>${esc(c.nombre)}: ${dinero(c.antes)} a <b>${dinero(c.ahora)}</b></div>`).join('')}
+      ${r.errores.map(e => `<div class="suave" style="color:var(--rojo)">${esc(e)}</div>`).join('')}</div>`;
+    _cargarCatalogo();
+  }catch(e){ aviso('Error: ' + e.message); }
+  b.disabled = false; b.textContent = 'Actualizar precios ahora';
+}
+
+// ---------- configuración ----------
+function pintarConfig(){
+  document.querySelectorAll('[data-cfg]').forEach(el => el.value = CFG[el.dataset.cfg] ?? '');
+  verOpcionRedondeo();
+  const img = $('#logo-prev'); img.hidden = !CFG.logo; if(CFG.logo) img.src = '/api/config/logo?' + Date.now();
+}
+// El redondeo solo importa cuando el IVA va incluido en cada precio.
+function verOpcionRedondeo(){ $('#op-redondeo').hidden = $('[data-cfg="desglosar_iva"]').value === '1'; }
+async function guardarConfig(){
+  const v = {}; document.querySelectorAll('[data-cfg]').forEach(el => v[el.dataset.cfg] = el.value);
+  CFG = await api('/api/config', {method:'PUT', body: JSON.stringify(v)}); aviso('Configuración guardada'); recalcular();
+}
+async function subirLogo(){
+  const f = $('#logo').files[0]; if(!f) return;
+  const fd = new FormData(); fd.append('archivo', f);
+  try{ await api('/api/config/logo', {method:'POST', body: fd}); CFG = await api('/api/config'); pintarConfig(); aviso('Logo guardado'); }
+  catch(e){ aviso('Error: ' + e.message); }
+}
+
+// ---------- apariencia (el motor, aplicarApariencia, está arriba en <head>) ----------
+const AP_COLORES = [['Azul marino', '#1f3a5f'], ['Azul', '#1d5fd1'], ['Turquesa', '#0f766e'], ['Verde', '#1f7a3d'], ['Naranja', '#d9580d'],
+  ['Amarillo obra', '#f2b705'], ['Rojo', '#b3261e'], ['Vino', '#7a1f3d'], ['Morado', '#6b3fa0'], ['Grafito', '#374151']];
+const AP_TEMAS = {
+  Original: {},
+  Oscuro: {modo: 'oscuro', color: '#4c8dff', cabecera: 'clara'},
+  Gris: {color: '#374151', cabecera: 'clara'},
+  Verde: {color: '#1f7a3d'},
+  Amarillo: {color: '#f2b705', fondo: 'puro'},
+  'Negro y amarillo': {modo: 'oscuro', color: '#f2b705', fondo: 'puro', cabecera: 'clara'},
+  'Letra grande': {tamano: 125, fuente: 'verdana', recuadros: 'marcado'},
+};
+const AP_FILAS = [['modo', 'Modo'], ['color', 'Color principal'], ['fondo', 'Fondo'], ['cabecera', 'Barra de arriba'], ['fuente', 'Tipo de letra'],
+  ['tamano', 'Tamaño'], ['recuadros', 'Recuadros'], ['esquinas', 'Esquinas'], ['espacio', 'Espacio'], ['ancho', 'Ancho'], ['fotos', 'Fotos'], ['pdf', 'Color del PDF']];
+const sinPdf = ({pdf, pdfColor, ...resto}) => JSON.stringify(resto);
+function controlApariencia(k){
+  if(k === 'color') return `<div class="ap-colores">${AP_COLORES.map(([n, c]) => `<button class="ap-color${c === AP.color ? ' activo' : ''}" style="background:${c}" title="${n}" aria-label="${n}" aria-pressed="${c === AP.color}" onclick="cambiarApariencia({color:'${c}'})"></button>`).join('')}
+    <label style="flex-direction:row;align-items:center">Otro: <input type="color" value="${AP.color}" oninput="cambiarApariencia({color:this.value}, true)" onchange="pintarApariencia()"></label></div>`;
+  if(k === 'fuente') return `<select aria-label="Tipo de letra" onchange="cambiarApariencia({fuente:this.value})">${Object.entries(AP_FUENTES).map(([v, [n, f]]) => `<option value="${v}" style='font-family:${f}'${v === AP.fuente ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  if(k === 'tamano') return `<div class="fila"><button class="btn chico" aria-label="Más chico" onclick="cambiarApariencia({tamano:Math.max(80, AP.tamano - 5)})">A−</button>
+    <input type="range" aria-label="Tamaño" min="80" max="150" step="5" value="${AP.tamano}" oninput="$('#ap-pct').textContent=this.value+'%'" onchange="cambiarApariencia({tamano:+this.value})">
+    <button class="btn chico" aria-label="Más grande" onclick="cambiarApariencia({tamano:Math.min(150, AP.tamano + 5)})">A+</button><b id="ap-pct">${AP.tamano}%</b></div>`;
+  const botones = `<div class="segmentado">${Object.entries(AP_OPCIONES[k]).map(([v, n]) => `<button class="${v === AP[k] ? 'activo' : ''}" aria-pressed="${v === AP[k]}" onclick="cambiarApariencia({${k}:'${v}'})">${n}</button>`).join('')}</div>`;
+  if(k !== 'pdf') return botones;
+  return `<div class="fila">${botones}${AP.pdf === 'otro' ? `<input type="color" aria-label="Color del PDF" value="${AP.pdfColor}" oninput="cambiarApariencia({pdfColor:this.value}, true)">` : ''}</div>
+    <span class="suave">Los colores muy claros se oscurecen en el PDF.</span>`;
+}
+function pintarApariencia(){
+  $('#ap-controles').innerHTML = `<div class="ap-temas">${Object.keys(AP_TEMAS).map(n => { const t = {...AP_BASE, ...AP_TEMAS[n]}, osc = t.modo === 'oscuro';
+      const fondo = osc ? '#10151c' : '#f4f6f9';
+      const activo = sinPdf(t) === sinPdf(AP);
+      return `<button class="ap-tema${activo ? ' activo' : ''}" aria-pressed="${activo}" onclick="usarTema('${n}')"><span class="ap-mini" style="background:${fondo}"><i style="background:${t.color}"></i></span>${n}</button>`; }).join('')}</div>`
+    + AP_FILAS.map(([k, n]) => `<div class="ap-fila" data-ap="${k}"><b>${n}</b><div>${controlApariencia(k)}</div></div>`).join('');
+}
+// arrastrando: el selector de color manda muchos valores seguidos; redibujarlo lo cerraría.
+function cambiarApariencia(cambio, arrastrando){
+  aplicarApariencia(leerApariencia(JSON.stringify({...AP, ...cambio})));
+  if(!arrastrando){
+    const campos = f => [...f.querySelectorAll('button,input,select')];
+    const foco = document.activeElement, fila = foco.closest('[data-ap]'), i = fila ? campos(fila).indexOf(foco) : -1;
+    pintarApariencia();
+    if(i >= 0) campos($(`[data-ap="${fila.dataset.ap}"]`))[i]?.focus();
+  }
+  document.querySelectorAll('#partidas textarea').forEach(ajustarAlto);
+  clearTimeout(cambiarApariencia.t); cambiarApariencia.t = setTimeout(guardarApariencia, 400);
+}
+// Un tema cambia la pantalla, no el color del PDF que ya se eligió.
+function usarTema(n){ cambiarApariencia({...AP_BASE, ...AP_TEMAS[n], pdf: AP.pdf, pdfColor: AP.pdfColor}); }
+function restablecerApariencia(){ if(confirm('¿Regresar la apariencia y el color del PDF a como venían?')) cambiarApariencia(AP_BASE); }
+async function guardarApariencia(){
+  const texto = JSON.stringify(AP), color = {original: '', igual: AP.color, otro: AP.pdfColor}[AP.pdf];
+  localStorage.setItem('apariencia', texto);
+  try{ await api('/api/config', {method: 'PUT', body: JSON.stringify({apariencia: texto, pdf_color: color})}); CFG.apariencia = texto; CFG.pdf_color = color; }
+  catch(e){ aviso('No se pudo guardar la apariencia: ' + e.message); }
+}
+
+// ---------- usar en el teléfono ----------
+function barraCotizacion(){ $('#barra-cot').classList.toggle('hay', partidas.length > 0 && $('#cotizar').classList.contains('activa')); }
+async function cargarTelefono(){
+  let t;
+  try{ t = await api('/api/telefono'); }catch{ return; }        // desde el teléfono no se puede cambiar
+  $('#op-telefono').hidden = false; $('#tel-quitar').hidden = !t.clave;
+  $('#tel-etiqueta').textContent = t.clave ? 'Cambiar la contraseña' : 'Contraseña para entrar (mínimo 6 caracteres)';
+  const abrir = t.linux ? 'Abre <b>Conectar teléfono</b> desde el menú de aplicaciones.' : 'Instala Tailscale en esta computadora y ejecuta: tailscale serve --bg 8765';
+  $('#tel-estado').innerHTML = t.estado !== 'listo' ? 'Falta conectar esta computadora. ' + abrir
+    : !t.clave ? 'Computadora conectada. Falta poner la contraseña.'
+    : `Listo. En el teléfono instala Tailscale, entra con la misma cuenta y abre <b style="overflow-wrap:anywhere">${esc(t.direccion)}</b><img class="qr" src="/api/telefono/qr.svg" alt="Código para abrir el Cotizador con la cámara del teléfono">`;
+}
+async function ponerClave(){
+  try{ await api('/api/telefono/clave', {method: 'PUT', body: JSON.stringify({clave: $('#tel-clave').value})}); $('#tel-clave').value = ''; aviso('Contraseña guardada'); cargarTelefono(); }
+  catch(e){ aviso(e.message); }
+}
+async function quitarTelefono(){
+  if(!confirm('¿Quitar el acceso desde el teléfono?')) return;
+  try{ await api('/api/telefono/clave', {method: 'DELETE'}); aviso('Acceso quitado'); cargarTelefono(); }catch(e){ aviso('Error: ' + e.message); }
+}
+
+// ---------- respaldos ----------
+async function cargarRespaldos(){
+  const {carpeta, respaldos} = await api('/api/respaldos');
+  $('#resp-carpeta').textContent = carpeta;
+  $('#resp-lista').innerHTML = respaldos.map(r => `<option value="${esc(r.nombre)}">${esc(r.fecha)} · ${r.kb} KB${r.nombre.startsWith('antes') ? ' · antes de restaurar' : ''}</option>`).join('') || '<option value="">Todavía no hay respaldos</option>';
+  $('#btn-restaurar').disabled = !respaldos.length;
+}
+async function respaldarAhora(){
+  try{ await api('/api/respaldos', {method: 'POST'}); aviso('Respaldo guardado'); cargarRespaldos(); }
+  catch(e){ aviso('Error: ' + e.message); }
+}
+async function restaurar(archivo){
+  const cual = archivo ? archivo.name : $('#resp-lista').selectedOptions[0].textContent;
+  $('#resp-archivo').value = '';
+  if(!confirm(`¿Regresar todo al respaldo "${cual}"?\n\nLo que hiciste después ya no aparecerá. Antes de restaurar se guarda una copia de lo actual, por si te arrepientes.`)) return;
+  const fd = new FormData(); if(archivo) fd.append('archivo', archivo); else fd.append('nombre', $('#resp-lista').value);
+  try{ await api('/api/respaldos/restaurar', {method: 'POST', body: fd}); location.reload(); }
+  catch(e){ aviso(e.message); }
+}
+
+// ---------- cambios de precio de la revisión diaria ----------
+async function cargarCambios(){
+  const {cambios, hasta} = await api('/api/cambios');
+  const suben = cambios.filter(c => c.ahora > c.antes).length, bajan = cambios.length - suben;
+  const renglon = c => { const pct = c.antes ? (c.ahora / c.antes - 1) * 100 : 0, sube = c.ahora > c.antes;
+    return `<li><span>${esc(c.nombre)} <span class="suave">· ${esc(nombreTienda(c.tienda))}</span></span>
+      <b style="color:var(${sube ? '--rojo' : '--verde'})">${dinero(c.antes)} a ${dinero(c.ahora)} (${sube ? '+' : '−'}${Math.abs(pct).toFixed(1)}%)</b></li>`; };
+  $('#cambios-dia').innerHTML = cambios.length ? `<div class="tarjeta cambios-dia">
+    <div class="fila"><div><b>${cambios.length === 1 ? 'Cambió 1 precio' : `Cambiaron ${cambios.length} precios`} de tu catálogo</b>
+      <span class="suave">${[suben ? suben + (suben === 1 ? ' subió' : ' subieron') : '', bajan ? bajan + (bajan === 1 ? ' bajó' : ' bajaron') : ''].filter(Boolean).join(' · ')}. Las cotizaciones ya guardadas no se modifican.</span></div>
+      <button class="btn chico" onclick="verCambios(${hasta})">Entendido</button></div>
+    <ul>${cambios.slice(0, 5).map(renglon).join('')}</ul>
+    ${cambios.length > 5 ? `<details style="margin-top:6px"><summary class="suave" style="cursor:pointer">Ver los otros ${cambios.length - 5}</summary><ul>${cambios.slice(5).map(renglon).join('')}</ul></details>` : ''}</div>` : '';
+}
+async function verCambios(hasta){ await api('/api/cambios/vistos?hasta=' + hasta, {method: 'POST'}); cargarCambios(); }
+setInterval(() => cargarCambios().catch(() => {}), 10 * 60 * 1000);   // por si deja la página abierta varios días
+
+// ---------- inicio ----------
+(async function(){
+  CFG = await api('/api/config');
+  aplicarApariencia(leerApariencia(CFG.apariencia)); localStorage.setItem('apariencia', JSON.stringify(AP));
+  tiendas = await api('/api/tiendas');
+  pintarChipsTiendas(); pintarResultados();
+  nuevaCotizacion();
+  cargarAtajos(); cargarCambios().catch(() => {});
+})();
+</script>
+<script>
+// Recarga en vivo: solo funciona si el servidor corre en modo desarrollo
+// (COTIZADOR_DEV=1). En modo normal la ruta no existe y esto se apaga solo.
+(async function recargaEnVivo() {
+  let version = null;
+  while (true) {
+    try {
+      const r = await fetch("/api/dev/version", { cache: "no-store" });
+      if (r.status === 404) return;            // modo normal: no hacer nada
+      const v = (await r.json()).version;
+      if (version && v !== version) location.reload();
+      version = v;
+    } catch (e) { /* servidor reiniciando: seguir intentando */ }
+    await new Promise(ok => setTimeout(ok, 1000));
+  }
+})();
+</script>
+</body>
+</html>

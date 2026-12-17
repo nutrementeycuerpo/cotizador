@@ -1,0 +1,10 @@
+datos/
+.venv/
+__pycache__/
+*.pyc
+instalador/trabajo/
+instalador/salida/
+.env
+*.db
+*.zip
+.claude/

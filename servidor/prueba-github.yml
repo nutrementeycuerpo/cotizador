@@ -1,0 +1,68 @@
+# Para activarla: copiar a .github/workflows/ (la cuenta necesita el permiso "workflow").
+# Arma la imagen como Render (512 MB) y la prueba con un Postgres. No publica nada.
+name: servidor
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: prueba
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env:
+      PGPASSWORD: prueba
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pruebas con SQLite
+        run: |
+          pip install -q -r servidor/requirements-servidor.txt
+          python tests/test_basico.py
+          python tests/test_telefono.py
+
+      - name: Pruebas con Postgres
+        run: |
+          for t in test_basico test_telefono test_postgres; do
+            psql -h localhost -U postgres -q -c "DROP DATABASE IF EXISTS p WITH (FORCE)" -c "CREATE DATABASE p"
+            DATABASE_URL=postgresql://postgres:prueba@localhost:5432/p python tests/$t.py
+          done
+
+      - name: Armar la imagen
+        run: docker build -t cotizador .
+
+      - name: Probar la imagen con la memoria de Render
+        run: |
+          psql -h localhost -U postgres -q -c "CREATE DATABASE render"
+          docker run -d --name c --network host -m 512m --memory-swap 512m \
+            -e PORT=8080 -e RENDER=true -e RENDER_EXTERNAL_HOSTNAME=localhost \
+            -e DATABASE_URL=postgresql://postgres:prueba@localhost:5432/render \
+            -e COTIZADOR_CLAVE=clave-de-prueba-123 cotizador
+          for i in $(seq 60); do curl -sf localhost:8080/api/salud && break; sleep 2; done
+          echo
+          P="-s -H X-Forwarded-For:203.0.113.9"
+          # sin contraseña no entra
+          test "$(curl $P -o /dev/null -w '%{http_code}' localhost:8080/)" = 303
+          test "$(curl $P -o /dev/null -w '%{http_code}' localhost:8080/api/config)" = 401
+          test "$(curl $P -o /dev/null -w '%{http_code}' -d clave=mala localhost:8080/entrar)" != 303
+          curl $P -c galleta -d clave=clave-de-prueba-123 -o /dev/null -w 'entrar %{http_code}\n' localhost:8080/entrar
+          test "$(curl $P -b galleta -o /dev/null -w '%{http_code}' localhost:8080/api/config)" = 200
+          for t in homedepot construrama comex costco; do
+            curl $P -b galleta -m 120 -o r.json -w "$t %{http_code} %{time_total}s " \
+              "localhost:8080/api/buscar?q=pintura%20vinilica&tiendas=$t" || true
+            python -c "import json; r=json.load(open('r.json')); print(len(r.get('productos',[])), 'productos', r.get('errores') or '')" || true
+            docker stats --no-stream --format 'memoria {{.MemUsage}}' c
+          done
+          echo "memoria maxima: $(( $(docker exec c cat /sys/fs/cgroup/memory.peak) / 1048576 )) MB"
+          echo "se quedo sin memoria: $(docker inspect c --format '{{.State.OOMKilled}}')"
+          curl -sf localhost:8080/api/salud
+          docker logs c 2>&1 | tail -30

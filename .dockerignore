@@ -1,0 +1,9 @@
+.git
+.github
+.venv
+datos
+instalador
+herramientas
+tests
+**/__pycache__
+*.pyc

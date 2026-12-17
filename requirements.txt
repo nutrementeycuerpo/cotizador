@@ -1,0 +1,9 @@
+fastapi>=0.115
+uvicorn>=0.30
+httpx>=0.27
+reportlab>=4.0
+python-multipart>=0.0.9
+openpyxl>=3.1      # leer listas de precios de proveedores en Excel
+# Modo navegador (plan B si Home Depot bloquea la consulta directa).
+# Usa el Chrome o Edge instalado, no descarga navegador.
+playwright>=1.45
