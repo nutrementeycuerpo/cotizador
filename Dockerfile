@@ -13,7 +13,7 @@ WORKDIR /app
 COPY requirements.txt ./
 COPY servidor/requirements-servidor.txt servidor/
 RUN apt-get update \
- && apt-get install -y --no-install-recommends tzdata fonts-liberation \
+ && apt-get install -y --no-install-recommends tzdata fonts-liberation libatomic1 \
  && pip install --no-cache-dir -r servidor/requirements-servidor.txt \
  && python -m playwright install --with-deps --only-shell chromium \
  && rm -rf /var/lib/apt/lists/* /root/.cache
