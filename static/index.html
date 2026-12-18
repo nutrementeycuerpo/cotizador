@@ -366,6 +366,21 @@
     .barra-res .segmentado{border-radius:12px}.barra-res .segmentado button{padding:9px 12px;font-size:13px}
     .barra-res input{border-radius:12px;padding:9px 12px;font-size:16px}
     .otros summary{font-weight:700;padding:10px 0}
+    /* sencillo: lo que casi no se usa queda escondido */
+    #cotizar .pestana[data-p="lista"],#cotizar .pestana[data-p="catalogo"]{display:none}
+    body:not(.ver-tiendas) .tiendas-fila{display:none}
+    .m-ver-tiendas{font-size:13px;margin-top:10px}
+    body.ver-tiendas .m-ver-tiendas{display:none}
+    #barra-res,#resultados .resumen{display:none!important}
+    body:not(.mas-datos) #t-cliente>.fila:first-child,
+    body:not(.mas-datos) #t-cliente label:has(#c-correo),body:not(.mas-datos) #t-cliente label:has(#c-dir),
+    body:not(.mas-datos) #cotizar .col-cot .tarjeta>.fila:has(#c-desc){display:none!important}
+    .m-mas-datos{margin-top:14px;font-size:14px}
+    #t-cliente .rejilla{margin-top:0!important}
+    #t-cliente::before{content:"Datos del cliente";font-size:19px;font-weight:800;display:block;margin-bottom:12px}
+    body.mas-datos #t-cliente::before{display:none}
+    body #cotizar .col-cot .tarjeta::before{content:"Notas"}
+    body.mas-datos #cotizar .col-cot .tarjeta::before{content:"Precio y notas"}
 
     /* paso 2 */
     #t-cliente #titulo-cot,#t-cliente #folio-cot,#t-cliente .fila>.fila>.btn{display:none}
@@ -605,6 +620,7 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
       <label>Dirección / ubicación de la obra<input id="c-dir"></label>
     </div>
     <label style="margin-top:10px">Trabajo a realizar<input id="c-obra" placeholder="Ej. Remodelación de baño de 2×3 m: piso, azulejo y muebles"></label>
+    <button class="enlace solo-movil m-mas-datos" onclick="document.body.classList.toggle('mas-datos');this.textContent=document.body.classList.contains('mas-datos')?'Menos datos':'Más datos (correo, dirección, descuento, anticipo)'">Más datos (correo, dirección, descuento, anticipo)</button>
   </div>
 
   <div class="dos-col">
@@ -628,6 +644,7 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
         </div>
         <div class="atajos" id="populares" hidden></div>
         <div class="atajos" id="atajos"></div>
+        <button class="enlace solo-movil m-ver-tiendas" onclick="document.body.classList.toggle('ver-tiendas')">Elegir tiendas</button>
         <div class="tiendas-fila">
           <span class="etiqueta-fila">Buscar en:</span>
           <div class="chips-tiendas" id="tiendas-check"></div>
