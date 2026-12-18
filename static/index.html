@@ -1855,7 +1855,7 @@ function recalcular(){
   partidas.forEach(p => { const v = num(p.cantidad) * num(p.precio_unitario) * (d ? 1 : 1 + ivaP/100); if(num(p.costo)) mat += v; else mo += v; });
   ULTIMO = {d, sub, desc, ivaM, total, antP, ganancia, mat: centavos(mat), mo: centavos(mo)};
   pintarMovil(ULTIMO);
-  barraCotizacion();
+  barraCotizacion(); guardarEstadoLuego();
   $('#nota-precios').textContent = d ? 'Precios unitarios sin IVA. El costo es el precio de tienda (con IVA).' : 'Los precios se mostrarán con IVA incluido en el PDF.';
 }
 
@@ -2237,8 +2237,8 @@ function pintarMovil(r){
   subtituloMovil();
 }
 // El buscador se abre encima, como otra pantalla, y se cierra con "Listo".
-function abrirBuscador(p){ document.body.classList.add('buscando'); verPestana(p); }
-function cerrarBuscador(){ document.body.classList.remove('buscando'); scrollTo(0, 0); }
+function abrirBuscador(p){ document.body.classList.add('buscando'); verPestana(p); guardarEstadoLuego(); }
+function cerrarBuscador(){ document.body.classList.remove('buscando'); scrollTo(0, 0); guardarEstadoLuego(); }
 // colores del PDF (los mismos que Configuración > Apariencia)
 const PDF_COLORES = [['Azul marino', ''], ['Verde', '#1f7a3d'], ['Grafito', '#374151'], ['Negro', '#111827']];
 const colorHoja = () => CFG.pdf_color || '#1f3a5f';
@@ -2302,7 +2302,7 @@ function barraCotizacion(){
   const enCot = $('#cotizar').classList.contains('activa');
   $('#barra-cot').classList.toggle('hay', partidas.length > 0 && enCot);
   document.body.classList.toggle('en-cotizar', enCot);
-  document.body.classList.toggle('paso-3', enCot && PASO === 3);
+  document.body.classList.toggle('paso-3', enCot && PASO === 3); guardarEstadoLuego();
 }
 async function cargarTelefono(){
   let t;
@@ -2360,14 +2360,50 @@ async function cargarCambios(){
 async function verCambios(hasta){ await api('/api/cambios/vistos?hasta=' + hasta, {method: 'POST'}); cargarCambios(); }
 setInterval(() => cargarCambios().catch(() => {}), 10 * 60 * 1000);   // por si deja la página abierta varios días
 
+// ---------- no perder lo que llevas ----------
+// En el iPhone, al salir de la app iOS la cierra y al volver se abre de nuevo: se guarda aquí (solo en este aparato)
+// lo que había en pantalla y al abrir se regresa al mismo lugar.
+let LISTO_ESTADO = false, tEstado;
+function guardarEstado(){
+  if(!LISTO_ESTADO) return;
+  try{
+    localStorage.setItem('estado', JSON.stringify({
+      cot: datosCot(), partidas, cotId, folio: $('#folio-cot').hidden ? '' : $('#folio-cot').textContent, guardado: GUARDADO,
+      vista: (document.querySelector('.vista.activa') || {}).id || 'cotizar', paso: PASO,
+      buscando: document.body.classList.contains('buscando'), q: BUSQ.id ? BUSQ.q : '', y: scrollY, fecha: Date.now()}));
+  }catch(e){ /* sin espacio: no pasa nada */ }
+}
+const guardarEstadoLuego = () => { clearTimeout(tEstado); tEstado = setTimeout(guardarEstado, 400); };
+function restaurarEstado(){
+  let e;
+  try{ e = JSON.parse(localStorage.getItem('estado') || 'null'); }catch{ return false; }
+  if(!e || Date.now() - e.fecha > 30 * 864e5) return false;          // de hace más de un mes: empezar limpio
+  const c = e.cot || {};
+  cotId = e.cotId || null; mostrarFolio(e.folio || null);
+  $('#c-nombre').value = c.cliente_nombre || ''; $('#c-tel').value = c.cliente_telefono || ''; $('#c-correo').value = c.cliente_correo || '';
+  $('#c-dir').value = c.cliente_direccion || ''; $('#c-obra').value = c.obra || ''; $('#c-notas').value = c.notas || '';
+  $('#c-desc').value = c.descuento_pct ?? 0; $('#c-anticipo').value = c.anticipo_pct ?? (CFG.anticipo_pct || 50); $('#estado-cot').value = c.estado || 'borrador';
+  partidas = e.partidas || [];
+  irA(e.vista || 'cotizar'); pintarPartidas(); pasoMovil(e.paso || 1);
+  GUARDADO = e.guardado || ''; subtituloMovil();
+  if(e.buscando) document.body.classList.add('buscando');
+  if(e.q){ $('#q').value = e.q; buscar(); }
+  setTimeout(() => scrollTo(0, e.y || 0), 60);
+  return true;
+}
+document.addEventListener('input', e => { if(e.target.closest('#cotizar')) guardarEstadoLuego(); });
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') guardarEstado(); });
+addEventListener('pagehide', guardarEstado);
+
 // ---------- inicio ----------
 (async function(){
   CFG = await api('/api/config');
   aplicarApariencia(leerApariencia(CFG.apariencia)); localStorage.setItem('apariencia', JSON.stringify(AP));
   tiendas = await api('/api/tiendas');
   pintarChipsTiendas(); pintarResultados();
-  nuevaCotizacion();
+  if(!restaurarEstado()) nuevaCotizacion();
   cargarAtajos(); cargarCambios().catch(() => {});
+  LISTO_ESTADO = true;
 })();
 </script>
 <script>
