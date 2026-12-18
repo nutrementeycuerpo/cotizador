@@ -142,6 +142,7 @@
   details.otros{margin-top:8px;border-top:1px dashed var(--borde);padding-top:6px}
   details.otros summary{cursor:pointer;color:var(--suave);font-size:12px;padding:4px 0}
   details.otros tr{opacity:.8}
+  .mini-logo{display:none}
   .tachado{text-decoration:line-through;color:var(--suave);font-size:12px}
   .totales{margin-left:auto;max-width:320px}
   .totales div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
@@ -346,7 +347,25 @@
     #p-tiendas .atajo.popular{background:var(--tarjeta);border:1px solid var(--borde-2);color:var(--texto)}
     #p-tiendas .atajo.listo{background:var(--verde-f);border-color:var(--verde)}
     #p-tiendas .etq-atajos{flex:none;font-size:13px}
-    .res .foto{border-radius:12px}
+    /* productos de las tiendas: tarjetas grandes y fáciles de leer */
+    .res{grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start;padding:12px;border:1px solid var(--borde);border-radius:18px;margin-bottom:10px;background:var(--tarjeta)}
+    .res.mejor{border:2px solid var(--verde);background:var(--mejor)}
+    .res .foto{width:84px;height:84px;border-radius:14px;border:1px solid var(--linea);background:#fff}
+    .res-nombre{font-size:15.5px;font-weight:700;line-height:1.3;-webkit-line-clamp:3}
+    .res-meta{font-size:13px;gap:6px 10px;margin-top:6px}
+    .tag-tienda{display:inline-flex;align-items:center;gap:6px}
+    .mini-logo{display:inline-block;height:16px;max-width:54px;object-fit:contain;background:#fff;border-radius:4px}
+    .sello{background:var(--verde-f);padding:2px 8px;border-radius:8px}
+    .res-der{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--linea);padding-top:10px}
+    .res-precio{font-size:23px;font-weight:800;letter-spacing:-.01em}
+    .res-unidad{font-size:13px;margin-top:1px}
+    .tachado{font-size:13px}
+    .btn-agregar{padding:13px 22px;font-size:16px;font-weight:800;border-radius:14px}
+    .resumen{background:var(--verde-s);border:1px solid var(--verde-b);border-radius:14px;padding:10px 12px;font-size:14px;margin:4px 0 12px}
+    .barra-res{border-top:0;padding-top:0;margin-top:14px}
+    .barra-res .segmentado{border-radius:12px}.barra-res .segmentado button{padding:9px 12px;font-size:13px}
+    .barra-res input{border-radius:12px;padding:9px 12px;font-size:16px}
+    .otros summary{font-weight:700;padding:10px 0}
 
     /* paso 2 */
     #t-cliente #titulo-cot,#t-cliente #folio-cot,#t-cliente .fila>.fila>.btn{display:none}
@@ -1249,6 +1268,14 @@ function elegirColor(i){
   if(consultaTienda(BUSQ.q, BUSQ.color) !== consultaTienda(BUSQ.q, antes)) buscar(); else pintarResultados();
 }
 
+// Solo para mostrar: "PANEL DE YESO LIGERO 1/2\"" -> "Panel de yeso ligero 1/2\"". Lo guardado no cambia.
+function nombreBonito(n){
+  n = String(n || '');
+  const letras = n.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, ''), may = letras.replace(/[^A-ZÁÉÍÓÚÜÑ]/g, '').length;
+  if(letras.length < 6 || may / letras.length < 0.7) return n;
+  const t = n.toLowerCase();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
 function pintarResultados(){
   pintarEstadoTiendas(); pintarBarraColor();
   const orden = $('#orden').value, activas = tiendasMarcadas();
@@ -1282,7 +1309,7 @@ function pintarResultados(){
   // Resumen: el mejor precio en palabras.
   const unidadPrincipal = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0];
   const top = unidadPrincipal ? minimo[unidadPrincipal] : null;
-  if(top && !f.length) h += `<div class="resumen">Mejor precio ${porUnidad(top.unidad_presentacion)}: <b>${esc(top.nombre)}</b>, ${esc(top.tienda_nombre)}, ${dinero(top.precio_por_unidad)} (${dinero(top.precio)} el empaque).${pendientes.length ? ` <span class="suave">Falta: ${pendientes.map(nombreTienda).join(', ')}.</span>` : ''}</div>`;
+  if(top && !f.length) h += `<div class="resumen">Mejor precio ${porUnidad(top.unidad_presentacion)}: <b>${esc(nombreBonito(top.nombre))}</b>, ${esc(top.tienda_nombre)}, ${dinero(top.precio_por_unidad)} (${dinero(top.precio)} el empaque).${pendientes.length ? ` <span class="suave">Falta: ${pendientes.map(nombreTienda).join(', ')}.</span>` : ''}</div>`;
   if(color && relevantes.length) h += `<p class="suave" style="margin:0 0 8px">El precio puede cambiar si la pintura se entinta; confírmalo en la tienda.</p>`;
   if(color && !relevantes.length && lista.length && !pendientes.length) h += `<p class="vacio">Sin resultados en ${esc(color.nombre.toLowerCase())}.</p>`;
   // Lo que ya tiene guardado.
@@ -1303,10 +1330,10 @@ function pintarResultados(){
     return `<div class="res${esMejor ? ' mejor' : ''}">
       <div class="foto">${p.imagen ? `<img src="${esc(p.imagen)}" loading="lazy" decoding="async" alt="">` : ''}</div>
       <div style="min-width:0">
-        ${p.url ? `<a class="res-nombre" href="${esc(p.url)}" target="_blank" rel="noopener" title="Abrir en la página de la tienda">${esc(p.nombre)}</a>`
-                : `<div class="res-nombre">${esc(p.nombre)}</div>`}
+        ${p.url ? `<a class="res-nombre" href="${esc(p.url)}" target="_blank" rel="noopener" title="Abrir en la página de la tienda">${esc(nombreBonito(p.nombre))}</a>`
+                : `<div class="res-nombre">${esc(nombreBonito(p.nombre))}</div>`}
         <div class="res-meta">
-          <span class="tag-tienda">${esc(p.tienda_nombre)}</span>
+          <span class="tag-tienda">${LOGO_TIENDA[p.tienda] ? `<img class="mini-logo" src="tiendas/${LOGO_TIENDA[p.tienda][0]}" alt="">` : ''}${esc(p.tienda_nombre)}</span>
           ${esMejor ? '<span class="sello">Mejor precio</span>' : ''}
           ${p.precio_lista ? `<span class="etq rojo">Oferta</span>` : ''}
           ${enC ? `<span><span class="muestra" style="width:12px;height:12px;vertical-align:-2px;background:${color.hex}"></span> ${esc(enC.texto)}</span>` : ''}
@@ -1318,7 +1345,7 @@ function pintarResultados(){
         <div><div class="res-precio">${dinero(p.precio)}</div>
           ${p.precio_lista ? `<div class="tachado">antes ${dinero(p.precio_lista)}</div>` : ''}
           ${p.precio_por_unidad ? `<div class="res-unidad">${dinero(p.precio_por_unidad)} ${porUnidad(p.unidad_presentacion)}</div>` : ''}</div>
-        <button class="btn-agregar" onclick="agregarDeTienda(${i}, this)" title="Agregar a la cotización">Agregar</button>
+        <button class="btn-agregar" onclick="agregarDeTienda(${i}, this)" title="Agregar a la cotización"><span class="corto">+ </span>Agregar</button>
       </div></div>`; };
   h += relevantes.slice(0, BUSQ.ver).map(p => tarjeta(p, false)).join('');
   if(relevantes.length > BUSQ.ver) h += `<p style="margin:12px 0"><button class="btn" onclick="BUSQ.ver += VER_DE_A;pintarResultados()">Ver más (${relevantes.length - BUSQ.ver})</button></p>`;
@@ -1703,7 +1730,7 @@ let HC = null;
 function pedirCantidad(o){
   return new Promise(listo => {
     HC = {...o, listo, cantidad: 1};
-    $('#hc-nombre').textContent = o.nombre;
+    $('#hc-nombre').textContent = nombreBonito(o.nombre);
     $('#hc-precio').textContent = `${dinero(o.precio)} por ${o.unidad}` + (o.etiqueta ? ` · ${o.etiqueta}` : '');
     $('#hc-uni').value = o.unidad;
     $('#hoja-cant').hidden = false;
@@ -2133,7 +2160,7 @@ function itemMovil(p, i){
   const {pu, imp} = importePartida(p), t = tiendaPartida(p.tienda);
   return `<div class="m-item">
     <div class="m-badge ${num(p.costo) ? tonoUnidad(p.unidad) : 'b-verde'}">${num(p.cantidad)}×</div>
-    <div><div class="m-nom" onclick="editarMovil(${i})">${esc(p.descripcion)}</div>
+    <div><div class="m-nom" onclick="editarMovil(${i})">${esc(nombreBonito(p.descripcion))}</div>
       <div class="m-det">${t ? esc(t) + ' · ' : ''}${dinero(pu)} / ${esc(p.unidad)}</div>
       <div class="m-imp">${dinero(imp)}</div></div>
     <div class="m-paso-cant"><button aria-label="Menos" onclick="cantidadMovil(${i},-1)">−</button>
