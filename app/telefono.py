@@ -98,7 +98,10 @@ def clave_de_entorno():
     """Servidor sin terminal (Render): COTIZADOR_CLAVE pone la contraseña. Si no cambio, no cierra las sesiones."""
     clave = os.environ.get("COTIZADOR_CLAVE", "")
     if SERVIDOR and clave and not _coincide(clave):
-        poner_clave(clave)
+        try:
+            poner_clave(clave)
+        except ValueError as e:   # clave corta: el programa arranca y sigue la contraseña de antes
+            print(f"COTIZADOR_CLAVE no se usó: {e}. Sigue la contraseña anterior.", flush=True)
 
 
 def ip_cliente(request) -> str:
