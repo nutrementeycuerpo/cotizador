@@ -185,6 +185,10 @@ async def leer_tarjetas(tienda: str, url: str, selector: str, js: str) -> list[d
                     || /no (encontramos|se encontraron) resultados/i.test(document.body.innerText)""",
                 arg=selector, timeout=20000)
             await pagina.wait_for_timeout(800)  # que terminen de pintarse los precios
+            with contextlib.suppress(PWTimeout):   # a veces la tarjeta aparece antes que su precio
+                await pagina.wait_for_function(
+                    "(sel) => [...document.querySelectorAll(sel)].some(c => c.innerText.includes('$'))",
+                    arg=selector, timeout=8000)
             if _SIN_RESULTADOS.search(await pagina.inner_text("body")):
                 return []
             return await pagina.evaluate(js, selector)
