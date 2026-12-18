@@ -405,6 +405,28 @@
     .m-est.borrador{background:var(--ambar-f);color:var(--ambar)}.m-est.enviada{background:color-mix(in srgb,#3b82f6 14%,var(--tarjeta));color:#1d4ed8}
     .m-est.aceptada{background:var(--verde-f);color:var(--verde)}.m-est.rechazada{background:var(--rojo-f);color:var(--rojo)}
   }
+  /* ---------- ¿cuántos? al agregar ---------- */
+  .hoja-fondo{position:fixed;inset:0;z-index:50;background:rgba(16,24,40,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+  .hoja-fondo[hidden]{display:none}
+  .hoja-cant{background:var(--tarjeta);border-radius:20px;padding:20px;width:min(420px,100%);box-shadow:0 20px 50px rgba(16,24,40,.3)}
+  .hc-nombre{font-weight:800;font-size:17px;line-height:1.3;color:var(--texto)}
+  .hc-precio{color:var(--suave);font-size:14px;margin-top:4px}
+  .hc-fila{display:flex;align-items:center;gap:10px;margin:18px 0 12px}
+  .hc-mas{width:56px;height:56px;flex:none;border:0;border-radius:16px;background:var(--tinte);color:var(--texto);font-size:28px;font-weight:700;cursor:pointer}
+  #hc-num{flex:1;min-width:0;text-align:center;font-size:28px;font-weight:800;height:56px;border-radius:16px}
+  .hc-rapidas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .hc-rapidas button{border:1px solid var(--borde-2);background:var(--tarjeta);color:var(--texto);border-radius:12px;padding:10px 0;font:inherit;font-weight:700;cursor:pointer}
+  .hc-rapidas button.activo{background:var(--acento);border-color:var(--acento);color:var(--sobre)}
+  .hc-uni{margin-top:12px;font-size:13px;color:var(--suave)}
+  .hc-total{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0;padding-top:12px;border-top:1px solid var(--linea)}
+  .hc-total span{color:var(--suave)}.hc-total b{font-size:22px;font-weight:800;color:var(--texto)}
+  .hc-botones{display:flex;gap:10px}.hc-botones .btn{flex:1;padding:13px;font-size:15px}
+  @media (max-width:720px){
+    .hoja-fondo{align-items:flex-end;padding:0}
+    .hoja-cant{width:100%;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom))}
+    .hc-botones .btn.prim{flex:2;background:#f59e0b;border-color:#f59e0b;color:#1d2330;font-weight:800;border-radius:16px}
+    .hc-botones .btn{border-radius:16px}
+  }
   /* ---------- recuadros (Configuración > Apariencia) ---------- */
   html[data-recuadros="sombra"] .tarjeta{border-color:transparent;box-shadow:var(--sombra)}
   html[data-recuadros="plano"] .tarjeta{border-color:transparent}
@@ -856,6 +878,21 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
   <div class="m-acciones">
     <button class="m-wa" onclick="enviarMovil()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7L4 20z"/></svg>Enviar por WhatsApp</button>
     <div><button onclick="descargarMovil()">Descargar</button><button onclick="guardar(false)">Guardar</button></div>
+  </div>
+</div>
+<div class="hoja-fondo" id="hoja-cant" hidden onclick="if(event.target === this) cerrarCantidad(false)">
+  <div class="hoja-cant" role="dialog" aria-modal="true" aria-labelledby="hc-nombre">
+    <div class="hc-nombre" id="hc-nombre"></div>
+    <div class="hc-precio" id="hc-precio"></div>
+    <div class="hc-fila">
+      <button class="hc-mas" aria-label="Menos" onclick="cambiarCantidad(HC.cantidad - 1)">−</button>
+      <input id="hc-num" type="number" inputmode="decimal" step="any" aria-label="Cantidad" oninput="if(HC){HC.cantidad=Math.max(0,num(this.value));$('#hc-total').textContent=dinero(HC.cantidad*HC.precio)}">
+      <button class="hc-mas" aria-label="Más" onclick="cambiarCantidad(HC.cantidad + 1)">+</button>
+    </div>
+    <div class="hc-rapidas" id="hc-rapidas"><button onclick="cambiarCantidad(1)">1</button><button onclick="cambiarCantidad(2)">2</button><button onclick="cambiarCantidad(5)">5</button><button onclick="cambiarCantidad(10)">10</button><button onclick="cambiarCantidad(20)">20</button><button onclick="cambiarCantidad(50)">50</button></div>
+    <label class="hc-uni">Unidad<input id="hc-uni"></label>
+    <div class="hc-total"><span>Total</span><b id="hc-total"></b></div>
+    <div class="hc-botones"><button class="btn" onclick="cerrarCantidad(false)">Cancelar</button><button class="btn prim" onclick="cerrarCantidad(true)">Agregar a la cotización</button></div>
   </div>
 </div>
 <div id="aviso"></div>
@@ -1451,13 +1488,7 @@ async function cargarPopulares(){
   $('#populares').innerHTML = '<span class="suave etq-atajos">Agregar rápido:</span>' + POPULARES.map((p, i) =>
     `<button class="atajo popular" title="Agregar ${esc(p.nombre)}" onclick="agregarPopular(${i}, this)">${esc(p.nombre.length > 34 ? p.nombre.slice(0, 32) + '…' : p.nombre)} <b>${dinero(p.precio_venta)}</b></button>`).join('');
 }
-function agregarPopular(i, b){
-  const p = POPULARES[i]; if(!p) return;
-  const ya = partidas.find(x => x.producto_id === p.id);
-  if(ya){ ya.cantidad = num(ya.cantidad) + 1; pintarPartidas(); aviso(`${p.nombre}: ${ya.cantidad}`); }
-  else agregarDeCatalogo(p);
-  if(b){ b.classList.add('listo'); setTimeout(() => b.classList.remove('listo'), 900); }
-}
+function agregarPopular(i){ const p = POPULARES[i]; if(p) agregarDeCatalogo(p); }
 function textoExistencias(ex){
   if(!ex) return '';
   let t = '';
@@ -1602,13 +1633,15 @@ async function usarSiempre(id){
 const nombreSucursalHD = id => SUCURSALES_HD[id] || ('#' + id);
 async function agregarDeTienda(i, boton){
   const p = resultados[i];
-  const unidad = adivinarUnidad(p.nombre);   // se puede cambiar en la tabla de la cotización
+  const pedido = await pedirCantidad({nombre: nombreElegido(p), precio: p.precio, etiqueta: p.tienda_nombre + ', con IVA',
+    unidad: adivinarUnidad(p.nombre), presentacion: p.presentacion, medida: p.unidad_presentacion});
+  if(!pedido) return;
+  const unidad = pedido.unidad;
   if(boton){ boton.disabled = true; boton.textContent = 'Agregando…'; }
   try{
     const prod = await api('/api/productos', {method:'POST', body: JSON.stringify({
       nombre: p.nombre, unidad, costo: p.precio, tienda: p.tienda, sku: p.sku, url: p.url, imagen: p.imagen, tipo: 'material'})});
-    partidas.push({producto_id: prod.id, descripcion: nombreElegido(p), unidad, cantidad: 1, costo: prod.costo, precio_unitario: prod.precio_venta, tienda: p.tienda});
-    despuesDeAgregar('Agregado a la cotización');
+    sumarPartida({producto_id: prod.id, descripcion: nombreElegido(p), unidad, cantidad: pedido.cantidad, costo: prod.costo, precio_unitario: prod.precio_venta, tienda: p.tienda});
     if(boton){ boton.classList.add('listo'); boton.textContent = 'Agregado'; boton.disabled = false;
       setTimeout(() => { boton.classList.remove('listo'); boton.textContent = 'Agregar otro'; }, 2500); }
   }catch(e){ aviso('Error: ' + e.message); if(boton){ boton.disabled = false; boton.textContent = 'Agregar'; } }
@@ -1650,12 +1683,52 @@ function buscarCatalogo(){
       : '<p class="vacio">Nada guardado con ese nombre.</p>';
   }, 250);
 }
-function agregarDeCatalogo(p, conColor){
+async function agregarDeCatalogo(p, conColor){
+  const descripcion = conColor ? nombreElegido(p) : p.nombre;
+  const pedido = await pedirCantidad({nombre: descripcion, precio: p.precio_venta, etiqueta: 'precio de venta sin IVA', unidad: p.unidad});
+  if(!pedido) return;
   // Mano de obra: en el catálogo "costo" es el precio de venta con IVA; aquí no es un gasto.
   const costo = p.tipo === 'mano_obra' ? 0 : p.costo;
-  partidas.push({producto_id: p.id, descripcion: conColor ? nombreElegido(p) : p.nombre, unidad: p.unidad, cantidad: 1, costo, precio_unitario: p.precio_venta, tienda: p.tienda});
-  despuesDeAgregar('Agregado a la cotización');
+  sumarPartida({producto_id: p.id, descripcion, unidad: pedido.unidad, cantidad: pedido.cantidad, costo, precio_unitario: p.precio_venta, tienda: p.tienda});
 }
+// Si ya está en la cotización, se suma a la cantidad en lugar de repetir el renglón.
+function sumarPartida(nueva){
+  const ya = partidas.find(x => x.producto_id && x.producto_id === nueva.producto_id && x.descripcion === nueva.descripcion && x.unidad === nueva.unidad);
+  if(ya){ ya.cantidad = centavos(num(ya.cantidad) + nueva.cantidad); pintarPartidas(); aviso(`${nueva.descripcion}: ahora ${ya.cantidad} ${ya.unidad}`); return; }
+  partidas.push(nueva);
+  despuesDeAgregar(`Agregado: ${nueva.cantidad} ${nueva.unidad}`);
+}
+// ---------- ¿cuántos? (se pregunta al agregar) ----------
+let HC = null;
+function pedirCantidad(o){
+  return new Promise(listo => {
+    HC = {...o, listo, cantidad: 1};
+    $('#hc-nombre').textContent = o.nombre;
+    $('#hc-precio').textContent = `${dinero(o.precio)} por ${o.unidad}` + (o.etiqueta ? ` · ${o.etiqueta}` : '');
+    $('#hc-uni').value = o.unidad;
+    $('#hoja-cant').hidden = false;
+    pintarCantidad();
+    $('#hc-num').focus(); $('#hc-num').select();
+  });
+}
+function pintarCantidad(){
+  if(!HC) return;
+  $('#hc-num').value = HC.cantidad;
+  const medida = HC.presentacion && HC.medida ? ` · ${centavos(HC.cantidad * HC.presentacion)} ${HC.medida}` : '';
+  $('#hc-total').textContent = `${dinero(HC.cantidad * HC.precio)}${medida}`;
+  document.querySelectorAll('#hc-rapidas button').forEach(b => b.classList.toggle('activo', +b.textContent === HC.cantidad));
+}
+function cambiarCantidad(v){ if(!HC) return; HC.cantidad = Math.max(0, centavos(v)); pintarCantidad(); }
+function cerrarCantidad(ok){
+  if(!HC) return;
+  const r = ok && HC.cantidad > 0 ? {cantidad: HC.cantidad, unidad: $('#hc-uni').value.trim() || HC.unidad} : null;
+  const listo = HC.listo; HC = null; $('#hoja-cant').hidden = true; listo(r);
+}
+document.addEventListener('keydown', e => {
+  if(!HC) return;
+  if(e.key === 'Escape') cerrarCantidad(false);
+  if(e.key === 'Enter'){ e.preventDefault(); cambiarCantidad(num($('#hc-num').value)); cerrarCantidad(true); }
+});
 const agregarManual = () => sinRepetir(async () => {
   const desc = $('#m-desc').value.trim(), unidad = $('#m-uni').value.trim() || 'servicio', pu = num($('#m-pu').value);
   if(!desc){ $('#m-desc').focus(); return; }
