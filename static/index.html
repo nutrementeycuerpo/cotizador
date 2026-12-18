@@ -102,6 +102,7 @@
   .sug-fuente{font-size:11px;color:var(--suave);white-space:nowrap}
   .atajos{display:flex;gap:4px 12px;flex-wrap:wrap;margin-top:10px}
   .etq-atajos{align-self:center}
+  .complementos{margin:4px 0 10px}
   .atajo.popular b{font-weight:600;color:var(--suave)}
   .atajo{font:inherit;font-size:12px;border:0;background:none;padding:0;cursor:pointer;color:var(--azul);text-decoration:underline}
   .atajo:hover{text-decoration:none}
@@ -366,6 +367,9 @@
     .barra-res .segmentado{border-radius:12px}.barra-res .segmentado button{padding:9px 12px;font-size:13px}
     .barra-res input{border-radius:12px;padding:9px 12px;font-size:16px}
     .otros summary{font-weight:700;padding:10px 0}
+    #resultados .complementos{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 -16px 14px;padding:0 16px 4px;scrollbar-width:none}
+    #resultados .complementos .atajo{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;background:var(--ambar-f);color:var(--ambar)}
+    #resultados .complementos .etq-atajos{flex:none;font-size:13px}
     /* sencillo: lo que casi no se usa queda escondido */
     #cotizar .pestana[data-p="lista"],#cotizar .pestana[data-p="catalogo"]{display:none}
     body:not(.ver-tiendas) .tiendas-fila{display:none}
@@ -1293,6 +1297,23 @@ function nombreBonito(n){
   const t = n.toLowerCase();
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
+// Lo que normalmente va junto: al buscar uno, se sugieren los demás (un toque los busca).
+const COMPLEMENTOS = [
+  [/tabla ?roca|panel de yeso|durock|hoja de yeso/, ['canal tablaroca', 'poste tablaroca', 'tornillo tablaroca', 'perfacinta', 'redimix', 'esquinero tablaroca']],
+  [/canal|poste/, ['tablaroca', 'tornillo tablaroca', 'perfacinta', 'redimix']],
+  [/redimix|perfacinta|compuesto/, ['tablaroca', 'lija', 'espátula', 'pintura vinílica 19 L']],
+  [/pintura|vinilica|esmalte|vinimex/, ['sellador vinílico', 'rodillo', 'brocha', 'cinta masking', 'lija', 'charola para pintura']],
+  [/impermeabilizante/, ['sellador impermeabilizante', 'malla de refuerzo', 'cepillo', 'cemento plástico']],
+  [/piso|azulejo|porcelanato|loseta/, ['pegazulejo', 'boquilla', 'crucetas', 'nivelador de piso']],
+  [/boquilla|pegazulejo/, ['porcelanato', 'crucetas', 'llana dentada']],
+  [/cemento|mortero/, ['arena', 'grava', 'varilla', 'block']],
+  [/inodoro|wc|lavabo/, ['cuello de cera', 'manguera para lavabo', 'llave angular', 'silicón']],
+];
+function complementos(q){
+  q = quitarAcentos(q || '');
+  const g = COMPLEMENTOS.find(([r]) => r.test(q));
+  return g ? g[1].filter(x => !q.includes(quitarAcentos(x))) : [];
+}
 function pintarResultados(){
   pintarEstadoTiendas(); pintarBarraColor();
   const orden = $('#orden').value, activas = tiendasMarcadas();
@@ -1319,6 +1340,9 @@ function pintarResultados(){
     return;
   }
   let h = '';
+  const comp = complementos(BUSQ.q);
+  if(comp.length) h += `<div class="atajos complementos"><span class="suave etq-atajos">También vas a necesitar:</span>${comp.map(x =>
+    `<button class="atajo" onclick='$("#q").value=${JSON.stringify(x).replace(/'/g, "&#39;")};buscar()'>${esc(x)}</button>`).join('')}</div>`;
   // Tiendas que fallaron: avisar en palabras simples.
   activas.filter(t => BUSQ.estado[t] === 'error').forEach(t =>
     h += `<p class="suave" style="color:var(--rojo);margin:4px 0">${esc(nombreTienda(t))} no respondió. <span title="${esc(BUSQ.errTienda[t] || '')}" style="text-decoration:underline dotted;cursor:help">detalle</span></p>`);
