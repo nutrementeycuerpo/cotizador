@@ -1779,7 +1779,9 @@ function pedirCantidad(o){
     $('#hc-uni').value = o.unidad;
     $('#hoja-cant').hidden = false;
     pintarCantidad();
-    $('#hc-num').focus(); $('#hc-num').select();
+    // En el teléfono no se abre el teclado: se usan − + y los botones de cantidad (el número se puede tocar para escribir).
+    if(!matchMedia('(pointer:coarse)').matches){ $('#hc-num').focus(); $('#hc-num').select(); }
+    else if(document.activeElement) document.activeElement.blur();
   });
 }
 function pintarCantidad(){
