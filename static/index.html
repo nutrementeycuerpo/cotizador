@@ -273,6 +273,10 @@
     .m-cab{display:flex;align-items:center;gap:14px;padding-bottom:14px}
     .m-cab h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--texto)}
     .m-sub{color:var(--suave);font-size:15px;margin-top:2px}
+    .m-tit{flex:1;min-width:0}
+    .m-rapido{display:flex;gap:6px;flex:none}
+    .m-rapido button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:56px;padding:6px 4px;border:0;border-radius:12px;background:var(--tinte);color:var(--texto);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+    #cotizar[data-paso="3"] .m-rapido{display:none}
     .m-atras{width:48px;height:48px;flex:none;display:grid;place-items:center;border:0;border-radius:14px;background:var(--tinte);color:var(--texto);cursor:pointer}
     .m-pasos{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:12px}
     .m-pasos button{background:none;border:0;padding:0;text-align:left;font:inherit;font-size:14px;font-weight:700;color:var(--apagado);cursor:pointer}
@@ -593,7 +597,11 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
   <div class="m-top solo-movil">
     <div class="m-cab">
       <button class="m-atras" aria-label="Atrás" onclick="atrasMovil()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-      <div><h2 id="m-titulo">Tu cotización</h2><div class="m-sub" id="m-sub"></div></div>
+      <div class="m-tit"><h2 id="m-titulo">Tu cotización</h2><div class="m-sub" id="m-sub"></div></div>
+      <div class="m-rapido">
+        <button onclick="limpiarMovil()" aria-label="Limpiar conceptos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Limpiar</button>
+        <button onclick="nuevaMovil()" aria-label="Nueva cotización"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nueva</button>
+      </div>
     </div>
     <div class="m-pasos" role="tablist">
       <button data-ir="1" onclick="pasoMovil(1)"><i></i>1 Materiales</button>
@@ -2170,6 +2178,17 @@ function pasoMovil(n){
   if(PASO === 3) pintarHoja();
   subtituloMovil(); barraCotizacion();
   if(esMovil()) scrollTo(0, 0);
+}
+// Botones de arriba: empezar otra cotización o quitar todos los conceptos.
+function nuevaMovil(){
+  const hay = partidas.length || $('#c-nombre').value.trim();
+  if(hay && !sinCambios() && !confirm('¿Empezar una cotización nueva? Lo que no guardaste se pierde.')) return;
+  nuevaCotizacion(); aviso('Cotización nueva');
+}
+function limpiarMovil(){
+  if(!partidas.length){ aviso('No hay conceptos'); return; }
+  if(!confirm('¿Quitar los ' + partidas.length + ' conceptos? Los datos del cliente se quedan.')) return;
+  partidas = []; pintarPartidas(); pasoMovil(1); aviso('Lista vacía');
 }
 function atrasMovil(){ if(PASO > 1) pasoMovil(PASO === 3 ? 1 : PASO - 1); else irA('cotizaciones'); }
 function subtituloMovil(){
