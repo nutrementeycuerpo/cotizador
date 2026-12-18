@@ -520,6 +520,13 @@ def listar_cotizaciones():
 @app.get("/api/cotizaciones/{cid}")
 def ver_cotizacion(cid: int):
     cot, partidas = _leer_cotizacion(cid)
+    ids = {p["producto_id"] for p in partidas if p.get("producto_id")}
+    if ids:   # de qué tienda viene cada material (la pantalla del teléfono lo muestra)
+        with db.conexion() as con:
+            tiendas = {r["id"]: r["tienda"] for r in con.execute(
+                f"SELECT id, tienda FROM productos WHERE id IN ({','.join('?' * len(ids))})", tuple(ids)).fetchall()}
+        for p in partidas:
+            p["tienda"] = tiendas.get(p.get("producto_id")) or ""
     cot["partidas"] = partidas
     cot["totales"] = totales(partidas, db.leer_config(), cot["descuento_pct"], cot["anticipo_pct"])
     return cot

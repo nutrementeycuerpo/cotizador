@@ -239,6 +239,119 @@
     .t-movil td:empty{display:none}.t-movil td.todo{flex:1 1 100%}.t-movil td.todo .fila{justify-content:flex-start!important;flex-wrap:wrap!important}
     .t-movil td[data-t]{flex:1 1 28%}.t-movil td[data-t]::before{content:attr(data-t);display:block;font-size:12px;color:var(--suave)}
   }
+  /* ---------- Teléfono: cotización en 3 pasos, vista previa del PDF y tarjetas de cotizaciones ---------- */
+  .solo-movil,nav .ico{display:none}
+  @media (max-width:720px){
+    .solo-escritorio{display:none!important}
+    .solo-movil{display:block}
+    header h1.marca{display:none}
+    header{padding:0;min-height:0;border:0}
+    nav{background:var(--tarjeta);color:var(--suave);border-top:1px solid var(--borde)}
+    nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 12px;border-top:0;opacity:1;font-size:13px}
+    nav button .ico{display:block}
+    nav button.activo{color:var(--azul);font-weight:700}
+    body.en-cotizar nav{display:none}
+    body.en-cotizar main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+    body.en-cotizar #barra-cot.hay{bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(16,24,40,.06)}
+    body.en-cotizar #aviso{bottom:calc(110px + env(safe-area-inset-bottom))}
+    main{padding-top:0}
+    /* pasos */
+    #cotizar .m-p1,#cotizar .m-p2,#cotizar .m-p3,#cotizar .dos-col>.buscador,#cotizar .col-cot{display:none}
+    #cotizar[data-paso="1"] .m-p1,#cotizar[data-paso="1"] .dos-col>.buscador{display:block}
+    #cotizar[data-paso="2"] .m-p2,#cotizar[data-paso="2"] .col-cot{display:block}
+    #cotizar[data-paso="3"] .m-p3{display:block}
+    #cotizar[data-paso="3"] .dos-col{display:none}
+    #cotizar .col-cot .tarjeta>.fila:last-child{display:none}
+    .m-cab{display:flex;align-items:center;gap:14px;padding:12px 4px 10px;position:sticky;top:0;z-index:6;background:var(--fondo)}
+    .m-cab h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em}
+    .m-sub{color:var(--suave);font-size:14px}
+    .m-atras{width:46px;height:46px;flex:none;display:grid;place-items:center;border:0;border-radius:14px;background:var(--tinte);color:var(--azul);cursor:pointer}
+    .m-pasos{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 4px 14px}
+    .m-pasos button{background:none;border:0;padding:0;text-align:left;font:inherit;font-size:13px;font-weight:700;color:var(--apagado);cursor:pointer}
+    .m-pasos i{display:block;height:4px;border-radius:4px;background:var(--borde);margin-bottom:8px}
+    .m-pasos button.hecho{color:var(--azul)}.m-pasos button.hecho i{background:var(--acento)}
+    /* resumen */
+    .m-resumen{background:var(--acento);color:var(--sobre);border-radius:22px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden}
+    .m-resumen::after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:color-mix(in srgb,var(--sobre) 12%,transparent)}
+    .m-resumen .r-etq{opacity:.85;font-size:14px;position:relative}
+    .m-resumen .r-total{font-size:36px;font-weight:800;letter-spacing:-.02em;margin:2px 0 14px;position:relative}
+    .m-barra{display:flex;height:8px;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--sobre) 20%,transparent);position:relative}
+    .m-barra .mat{background:#f59e0b}.m-barra .mo{background:#93c5fd}
+    .m-leyenda{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;font-size:13px;position:relative}
+    .m-leyenda span{display:flex;align-items:center;gap:6px;opacity:.85}
+    .m-leyenda b{display:block;font-size:16px;margin-top:2px}
+    .m-leyenda .pt{width:9px;height:9px;border-radius:50%;flex:none}
+    .m-leyenda .gan{color:#86efac}
+    /* lista de conceptos */
+    .m-caja{background:var(--tarjeta);border-radius:22px;padding:6px 16px;margin-bottom:14px;box-shadow:var(--sombra)}
+    .m-caja-cab{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--linea)}
+    .m-caja-cab h3{margin:0;font-size:18px;font-weight:800}.m-caja-cab span{color:var(--suave);font-size:12px}
+    .m-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--linea)}
+    .m-item:last-child{border-bottom:0}
+    .m-badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13px}
+    .m-badge.b-ambar{background:var(--ambar-f);color:var(--ambar)}.m-badge.b-azul{background:var(--tinte);color:var(--azul)}
+    .m-badge.b-verde{background:var(--verde-f);color:var(--verde)}.m-badge.b-gris{background:var(--linea);color:var(--suave)}
+    .m-nom{font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+    .m-det{color:var(--suave);font-size:13px;margin-top:2px}
+    .m-imp{font-weight:800;font-size:16px;margin-top:2px}
+    .m-paso-cant{display:flex;align-items:center;background:var(--tinte);border-radius:14px}
+    .m-paso-cant button{width:36px;height:42px;border:0;background:none;font-size:22px;font-weight:700;color:var(--azul);cursor:pointer}
+    .m-paso-cant input{width:44px;border:0;background:none;text-align:center;font-weight:800;font-size:16px;padding:0;color:var(--texto)}
+    .m-vacio{padding:18px 0;color:var(--suave);text-align:center}
+    /* barra de abajo */
+    #barra-cot .m-total{display:flex;flex-direction:column;line-height:1.1}
+    #barra-cot .m-total span{font-size:13px;color:var(--suave)}#barra-cot .m-total b{font-size:22px;font-weight:800}
+    .m-siguiente{flex:1;max-width:250px;border:0;border-radius:18px;background:#f59e0b;color:#1d2330;font:inherit;font-weight:800;font-size:17px;padding:16px;cursor:pointer}
+    .m-siguiente::after{content:"  ›";font-size:20px}
+    .m-acciones{display:none;flex:1;flex-direction:column;gap:10px}
+    .m-acciones button{flex:1;border:1px solid var(--borde-2);border-radius:16px;background:var(--tarjeta);color:var(--azul);font:inherit;font-weight:700;font-size:16px;padding:13px;cursor:pointer}
+    .m-acciones>div{display:flex;gap:10px}
+    .m-acciones .m-wa{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--verde);border-color:var(--verde);color:#fff;font-size:18px;padding:16px}
+    body.paso-3 #barra-cot .m-total,body.paso-3 .m-siguiente{display:none}
+    body.paso-3 .m-acciones{display:flex}
+    body.paso-3 main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+    /* vista previa del PDF */
+    .m-pdf-op{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+    .m-colores{display:flex;gap:6px}
+    .m-colores button{width:34px;height:34px;border-radius:50%;border:3px solid var(--tarjeta);box-shadow:0 0 0 1px var(--borde-2);cursor:pointer}
+    .m-colores button.activo{box-shadow:0 0 0 3px #f59e0b}
+    .m-seg{display:flex;background:var(--tinte);border-radius:14px;padding:4px}
+    .m-seg button{border:0;background:none;font:inherit;font-weight:700;font-size:13px;padding:9px 10px;border-radius:11px;color:var(--texto);cursor:pointer;white-space:nowrap}
+    .m-seg button.activo{background:var(--tarjeta);box-shadow:var(--sombra)}
+    .m-hoja{background:#fff;color:#1d2330;border-radius:14px;overflow:hidden;box-shadow:var(--sombra);font-size:14px}
+    .m-hoja .h-cab{color:#fff;padding:16px;display:flex;justify-content:space-between;gap:10px}
+    .m-hoja .h-cab b{font-size:17px;display:block}.m-hoja .h-der{text-align:right;white-space:nowrap}.m-hoja .h-der b{color:#fbbf24;font-size:14px}
+    .m-hoja .h-cli{padding:14px 16px;border-bottom:1px solid #eef1f5}.m-hoja .h-cli b{font-size:17px;display:block}
+    .m-hoja .h-suave{color:#667085}
+    .m-hoja table{border-collapse:collapse;margin:0 16px;width:calc(100% - 32px)}
+    .m-hoja th{text-align:left;color:#475467;font-size:13px;padding:12px 0 8px;border-bottom:2px solid #dfe4ea;background:none}
+    .m-hoja td{padding:9px 0;border-bottom:1px solid #eef1f5;vertical-align:top}
+    .m-hoja .n{text-align:right;white-space:nowrap;padding-left:8px}
+    .m-hoja .h-tot{text-align:right;padding:12px 16px;line-height:1.7}.m-hoja .h-tot .g{font-size:20px;font-weight:800}
+    .m-hoja .h-notas{background:#f8fafc;padding:12px 16px;color:#667085;white-space:pre-line}
+    /* cotizaciones */
+    #cotizaciones .m-cots{margin:0 -12px}
+    .m-cots-cab{background:var(--acento);color:var(--sobre);padding:calc(20px + env(safe-area-inset-top)) 16px 22px;border-radius:0 0 24px 24px}
+    .m-cots-cab h2{margin:0 0 16px;font-size:30px;font-weight:800;letter-spacing:-.02em;color:inherit}
+    .m-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .m-stats div{background:color-mix(in srgb,var(--sobre) 12%,transparent);border-radius:14px;padding:10px 12px;font-size:13px}
+    .m-stats b{display:block;font-size:19px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .m-filtros{display:flex;gap:8px;overflow-x:auto;padding:16px;scrollbar-width:none}
+    .m-filtros button{flex:none;border:1px solid var(--borde-2);background:var(--tarjeta);color:var(--texto);border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+    .m-filtros button.activo{background:var(--acento);border-color:var(--acento);color:var(--sobre)}
+    #m-lista-cot{padding:0 16px}
+    .m-cot{background:var(--tarjeta);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--sombra);cursor:pointer}
+    .m-cot .c1{display:flex;justify-content:space-between;align-items:center;color:var(--suave);font-size:14px;font-weight:600}
+    .m-cot .c2{font-size:18px;font-weight:800;margin:6px 0 4px}
+    .m-cot .c3{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;color:var(--suave);font-size:14px}
+    .m-cot .c3 b{color:var(--texto);font-size:19px;font-weight:800;white-space:nowrap}
+    .m-est{font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--linea);color:var(--suave)}
+    .m-est.borrador{background:var(--ambar-f);color:var(--ambar)}.m-est.enviada{background:var(--tinte);color:var(--azul)}
+    .m-est.aceptada{background:var(--verde-f);color:var(--verde)}.m-est.rechazada{background:var(--rojo-f);color:var(--rojo)}
+    .m-cot-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .m-cot-acc[hidden]{display:none}
+    #cotizar .tarjeta{border:0;border-radius:22px;box-shadow:var(--sombra)}
+  }
   /* ---------- recuadros (Configuración > Apariencia) ---------- */
   html[data-recuadros="sombra"] .tarjeta{border-color:transparent;box-shadow:var(--sombra)}
   html[data-recuadros="plano"] .tarjeta{border-color:transparent}
@@ -347,18 +460,38 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
 <header>
   <h1 class="marca"><img src="logo.png" alt="">Cotizador</h1>
   <nav>
-    <button data-vista="cotizar" class="activo"><span class="largo">Nueva cotización</span><span class="corto">Cotizar</span></button>
-    <button data-vista="cotizaciones">Cotizaciones</button>
-    <button data-vista="catalogo"><span class="largo">Catálogo y precios</span><span class="corto">Catálogo</span></button>
-    <button data-vista="config"><span class="largo">Configuración</span><span class="corto">Ajustes</span></button>
+    <button data-vista="cotizar" class="activo"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span class="largo">Nueva cotización</span><span class="corto">Cotizar</span></button>
+    <button data-vista="cotizaciones"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span>Cotizaciones</span></button>
+    <button data-vista="catalogo"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span class="largo">Catálogo y precios</span><span class="corto">Catálogo</span></button>
+    <button data-vista="config"><svg class="ico" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span class="largo">Configuración</span><span class="corto">Ajustes</span></button>
   </nav>
 </header>
 
 <main>
 <div id="cambios-dia"></div>
 <!-- ======================= COTIZAR ======================= -->
-<section id="cotizar" class="vista activa">
-  <div class="tarjeta">
+<section id="cotizar" class="vista activa" data-paso="1">
+  <div class="m-cab solo-movil">
+    <button class="m-atras" aria-label="Atrás" onclick="atrasMovil()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div><h2 id="m-titulo">Tu cotización</h2><div class="m-sub" id="m-sub"></div></div>
+  </div>
+  <div class="m-pasos solo-movil" role="tablist">
+    <button data-ir="1" onclick="pasoMovil(1)"><i></i>1 Materiales</button>
+    <button data-ir="2" onclick="pasoMovil(2)"><i></i>2 Detalles</button>
+    <button data-ir="3" onclick="pasoMovil(3)"><i></i>3 PDF</button>
+  </div>
+  <div class="m-resumen solo-movil m-p1" id="m-resumen"></div>
+  <div class="m-caja solo-movil m-p1" id="m-materiales"></div>
+  <div class="m-pdf solo-movil m-p3" id="m-pdf">
+    <div class="m-pdf-op">
+      <div class="m-colores" id="m-colores"></div>
+      <div class="m-seg" id="m-iva">
+        <button data-d="1" onclick="ivaMovil('1')">IVA aparte</button><button data-d="0" onclick="ivaMovil('0')">IVA incluido</button>
+      </div>
+    </div>
+    <div class="m-hoja" id="m-hoja"></div>
+  </div>
+  <div class="tarjeta m-p2" id="t-cliente">
     <div class="fila" style="justify-content:space-between">
       <h2 id="titulo-cot" style="margin:0">Nueva cotización</h2>
       <div class="fila">
@@ -480,7 +613,12 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
 
 <!-- ======================= COTIZACIONES ======================= -->
 <section id="cotizaciones" class="vista">
-  <div class="tarjeta">
+  <div class="m-cots solo-movil">
+    <div class="m-cots-cab"><h2>Mis cotizaciones</h2><div class="m-stats" id="m-stats"></div></div>
+    <div class="m-filtros" id="m-filtros"></div>
+    <div id="m-lista-cot"></div>
+  </div>
+  <div class="tarjeta solo-escritorio">
     <h2>Cotizaciones</h2>
     <div style="overflow-x:auto"><table class="t-movil">
       <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Trabajo</th><th>Estado</th><th class="num">Total</th><th></th></tr></thead>
@@ -655,7 +793,14 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
     </div>
   </div>
 </div>
-<div id="barra-cot"><span id="barra-total"></span><button class="btn chico prim" onclick="$('.col-cot').scrollIntoView()">Ver cotización</button></div>
+<div id="barra-cot">
+  <div class="m-total"><span id="m-total-etq">Total</span><b id="barra-total"></b></div>
+  <button class="m-siguiente" id="m-siguiente" onclick="pasoMovil(PASO + 1)"></button>
+  <div class="m-acciones">
+    <button class="m-wa" onclick="enviarMovil()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7L4 20z"/></svg>Enviar por WhatsApp</button>
+    <div><button onclick="descargarMovil()">Descargar</button><button onclick="guardar(false)">Guardar</button></div>
+  </div>
+</div>
 <div id="aviso"></div>
 
 <script>
@@ -1223,7 +1368,7 @@ const agregarLista = () => sinRepetir(async () => {
     try{
       const prod = await api('/api/productos', {method:'POST', body: JSON.stringify({
         nombre: p.nombre, unidad: it.unidadPartida, costo: p.precio, tienda: p.tienda, sku: p.sku, url: p.url, imagen: p.imagen, tipo: 'material'})});
-      partidas.push({producto_id: prod.id, descripcion: nombreConColor(p, it.color), unidad: it.unidadPartida, cantidad: it.cant, costo: prod.costo, precio_unitario: prod.precio_venta});
+      partidas.push({producto_id: prod.id, descripcion: nombreConColor(p, it.color), unidad: it.unidadPartida, cantidad: it.cant, costo: prod.costo, precio_unitario: prod.precio_venta, tienda: p.tienda});
       n++;
     }catch(e){ aviso('Error con ' + it.texto + ': ' + e.message); }
   }
@@ -1386,7 +1531,7 @@ async function agregarDeTienda(i, boton){
   try{
     const prod = await api('/api/productos', {method:'POST', body: JSON.stringify({
       nombre: p.nombre, unidad, costo: p.precio, tienda: p.tienda, sku: p.sku, url: p.url, imagen: p.imagen, tipo: 'material'})});
-    partidas.push({producto_id: prod.id, descripcion: nombreElegido(p), unidad, cantidad: 1, costo: prod.costo, precio_unitario: prod.precio_venta});
+    partidas.push({producto_id: prod.id, descripcion: nombreElegido(p), unidad, cantidad: 1, costo: prod.costo, precio_unitario: prod.precio_venta, tienda: p.tienda});
     despuesDeAgregar('Agregado a la cotización');
     if(boton){ boton.classList.add('listo'); boton.textContent = 'Agregado'; boton.disabled = false;
       setTimeout(() => { boton.classList.remove('listo'); boton.textContent = 'Agregar otro'; }, 2500); }
@@ -1432,7 +1577,7 @@ function buscarCatalogo(){
 function agregarDeCatalogo(p, conColor){
   // Mano de obra: en el catálogo "costo" es el precio de venta con IVA; aquí no es un gasto.
   const costo = p.tipo === 'mano_obra' ? 0 : p.costo;
-  partidas.push({producto_id: p.id, descripcion: conColor ? nombreElegido(p) : p.nombre, unidad: p.unidad, cantidad: 1, costo, precio_unitario: p.precio_venta});
+  partidas.push({producto_id: p.id, descripcion: conColor ? nombreElegido(p) : p.nombre, unidad: p.unidad, cantidad: 1, costo, precio_unitario: p.precio_venta, tienda: p.tienda});
   despuesDeAgregar('Agregado a la cotización');
 }
 const agregarManual = () => sinRepetir(async () => {
@@ -1469,6 +1614,7 @@ function pintarPartidas(){
   tb.querySelectorAll('textarea').forEach(ajustarAlto);
   recalcular();
 }
+let ULTIMO = {sub: 0, desc: 0, ivaM: 0, total: 0, antP: 0, mat: 0, mo: 0, ganancia: 0};
 function recalcular(){
   const ivaP = iva(), d = desglosar();
   let sub = 0, costo = 0;
@@ -1488,7 +1634,10 @@ function recalcular(){
     <div class="gran"><span>Total</span><span>${dinero(total)}</span></div>
     ${antP ? `<div class="suave"><span>Anticipo ${antP}%</span><span>${dinero(total * antP / 100)}</span></div>` : ''}
     <div class="suave" title="No sale en el PDF"><span>Ganancia estimada</span><span style="color:${ganancia >= 0 ? 'var(--verde)' : 'var(--rojo)'}">${dinero(ganancia)}</span></div>`;
-  $('#barra-total').textContent = `${partidas.length} ${partidas.length === 1 ? 'concepto' : 'conceptos'}, ${dinero(total)}`;
+  let mat = 0, mo = 0;
+  partidas.forEach(p => { const v = num(p.cantidad) * num(p.precio_unitario) * (d ? 1 : 1 + ivaP/100); if(num(p.costo)) mat += v; else mo += v; });
+  ULTIMO = {d, sub, desc, ivaM, total, antP, ganancia, mat: centavos(mat), mo: centavos(mo)};
+  pintarMovil(ULTIMO);
   barraCotizacion();
   $('#nota-precios').textContent = d ? 'Precios unitarios sin IVA. El costo es el precio de tienda (con IVA).' : 'Los precios se mostrarán con IVA incluido en el PDF.';
 }
@@ -1575,12 +1724,12 @@ async function compartirOtra(){
   try{ await navigator.share({files: [COMP.archivo], title: 'Cotización ' + COMP.folio, text: textoCompartir()}); cerrarCompartir(); }
   catch(e){ if(e.name !== 'AbortError') aviso('No se pudo compartir. Usa otro de los botones.'); }
 }
-function mostrarFolio(f){ $('#folio-cot').hidden = !f; $('#folio-cot').textContent = f || ''; $('#titulo-cot').textContent = f ? 'Editando cotización' : 'Nueva cotización'; }
+function mostrarFolio(f){ $('#folio-cot').hidden = !f; $('#folio-cot').textContent = f || ''; $('#titulo-cot').textContent = f ? 'Editando cotización' : 'Nueva cotización'; subtituloMovil(); }
 function nuevaCotizacion(){
   cotId = null; partidas = []; mostrarFolio(null);
   ['#c-nombre','#c-tel','#c-correo','#c-dir','#c-obra','#c-notas'].forEach(s => $(s).value = '');
   $('#c-desc').value = 0; $('#c-anticipo').value = CFG.anticipo_pct || 50; $('#estado-cot').value = 'borrador';
-  pintarPartidas();
+  pintarPartidas(); pasoMovil(1);
 }
 async function abrirCotizacion(id){
   const c = await api('/api/cotizaciones/' + id);
@@ -1588,14 +1737,15 @@ async function abrirCotizacion(id){
   $('#c-nombre').value = c.cliente_nombre; $('#c-tel').value = c.cliente_telefono; $('#c-correo').value = c.cliente_correo;
   $('#c-dir').value = c.cliente_direccion; $('#c-obra').value = c.obra; $('#c-notas').value = c.notas;
   $('#c-desc').value = c.descuento_pct; $('#c-anticipo').value = c.anticipo_pct; $('#estado-cot').value = c.estado;
-  partidas = c.partidas.map(p => ({producto_id: p.producto_id, descripcion: p.descripcion, unidad: p.unidad, cantidad: p.cantidad, costo: p.costo, precio_unitario: p.precio_unitario}));
-  irA('cotizar'); pintarPartidas();   // visible primero: el alto de la descripción se mide en pantalla
+  partidas = c.partidas.map(p => ({producto_id: p.producto_id, descripcion: p.descripcion, unidad: p.unidad, cantidad: p.cantidad, costo: p.costo, precio_unitario: p.precio_unitario, tienda: p.tienda || ''}));
+  irA('cotizar'); pasoMovil(1); pintarPartidas();   // visible primero: el alto de la descripción se mide en pantalla
 }
 
 // ---------- lista de cotizaciones ----------
 const ETQ = {borrador: '', enviada: 'ambar', aceptada: 'verde', rechazada: 'rojo'};
 async function cargarCotizaciones(){
   const cots = await api('/api/cotizaciones');
+  COTS = cots; pintarCotsMovil();
   $('#lista-cot').innerHTML = cots.length ? cots.map(c => `<tr>
     <td><b>${esc(c.folio)}</b></td><td>${esc(c.fecha)}</td><td>${esc(c.cliente_nombre)}</td>
     <td class="suave">${esc((c.obra || '').slice(0, 60))}</td>
@@ -1768,8 +1918,149 @@ async function guardarApariencia(){
   catch(e){ aviso('No se pudo guardar la apariencia: ' + e.message); }
 }
 
+// ---------- teléfono: cotización en 3 pasos ----------
+let PASO = 1;
+const esMovil = () => matchMedia('(max-width:720px)').matches;
+const NOMBRES_TIENDA = {homedepot: 'Home Depot', comex: 'Comex', construrama: 'Construrama', costco: 'Costco'};
+const tiendaPartida = c => (tiendas.find(t => t.clave === c) || {}).nombre || NOMBRES_TIENDA[c]
+  || (String(c || '').includes('|') ? String(c).split('|')[0] : c === 'manual' ? '' : (c || ''));
+function pasoMovil(n){
+  PASO = Math.max(1, Math.min(3, n));
+  if(PASO > 1 && !partidas.length){ PASO = 1; aviso('Agrega al menos un concepto'); }
+  $('#cotizar').dataset.paso = PASO;
+  document.querySelectorAll('.m-pasos button').forEach(b => b.classList.toggle('hecho', +b.dataset.ir <= PASO));
+  $('#m-titulo').textContent = PASO === 3 ? 'Vista previa del PDF' : 'Tu cotización';
+  $('#m-siguiente').textContent = PASO === 1 ? 'Detalles' : 'Generar PDF';
+  if(PASO === 2) document.querySelectorAll('#partidas textarea').forEach(ajustarAlto);
+  if(PASO === 3) pintarHoja();
+  subtituloMovil(); barraCotizacion();
+  if(esMovil()) scrollTo(0, 0);
+}
+function atrasMovil(){ if(PASO > 1) pasoMovil(PASO - 1); else irA('cotizaciones'); }
+function subtituloMovil(){
+  if(!$('#m-sub')) return;
+  const folio = $('#folio-cot').hidden ? '' : $('#folio-cot').textContent;
+  $('#m-sub').textContent = PASO === 3 ? 'Así lo recibirá tu cliente'
+    : folio ? `${folio} · ${ESTADOS[$('#estado-cot').value] || ''}` : 'Nueva, sin guardar';
+}
+function tonoUnidad(u){
+  u = quitarAcentos(u || '');
+  if(/cubeta|galon|litro|\bl\b/.test(u)) return 'b-ambar';
+  if(/m2|m²|^m$|metro/.test(u)) return 'b-verde';
+  if(/bulto|saco|kg/.test(u)) return 'b-gris';
+  return 'b-azul';
+}
+function importePartida(p){
+  let pu = num(p.precio_unitario);
+  if(!desglosar()){ pu *= 1 + iva()/100; if(redondearImporte()) pu = centavos(pu); }
+  return {pu, imp: centavos(num(p.cantidad) * pu)};
+}
+function cantidadMovil(i, delta, valor){
+  const p = partidas[i]; if(!p) return;
+  const c = valor !== undefined ? num(valor) : num(p.cantidad) + delta;
+  if(c <= 0){
+    if(valor === undefined && confirm('¿Quitar "' + p.descripcion + '" de la cotización?')){ partidas.splice(i, 1); }
+    pintarPartidas(); return;
+  }
+  p.cantidad = centavos(c);
+  pintarPartidas();
+}
+function pintarMovil(r){
+  if(!$('#m-resumen')) return;
+  const cuantos = partidas.length;
+  $('#m-resumen').innerHTML = `<div class="r-etq">Total${r.d ? ' con IVA' : ''} · ${cuantos} ${cuantos === 1 ? 'concepto' : 'conceptos'}</div>
+    <div class="r-total">${dinero(r.total)}</div>
+    <div class="m-barra"><i class="mat" style="width:${r.mat + r.mo ? r.mat / (r.mat + r.mo) * 100 : 0}%"></i><i class="mo" style="width:${r.mat + r.mo ? r.mo / (r.mat + r.mo) * 100 : 0}%"></i></div>
+    <div class="m-leyenda"><div><span><i class="pt" style="background:#f59e0b"></i>Materiales</span><b>${dinero(r.mat)}</b></div>
+      <div><span><i class="pt" style="background:#93c5fd"></i>Mano de obra</span><b>${dinero(r.mo)}</b></div>
+      <div><span>Ganancia</span><b class="gan">${dinero(r.ganancia)}</b></div></div>`;
+  $('#m-materiales').innerHTML = `<div class="m-caja-cab"><h3>Conceptos</h3><span>P. unitario ${r.d ? 'sin' : 'con'} IVA</span></div>` +
+    (cuantos ? partidas.map((p, i) => { const {pu, imp} = importePartida(p), t = tiendaPartida(p.tienda);
+      return `<div class="m-item">
+        <div class="m-badge ${num(p.costo) ? tonoUnidad(p.unidad) : 'b-verde'}">${num(p.cantidad)}×</div>
+        <div><div class="m-nom" onclick="pasoMovil(2)" title="Editar">${esc(p.descripcion)}</div>
+          <div class="m-det">${t ? esc(t) + ' · ' : ''}${dinero(pu)} / ${esc(p.unidad)}</div>
+          <div class="m-imp">${dinero(imp)}</div></div>
+        <div class="m-paso-cant"><button aria-label="Menos" onclick="cantidadMovil(${i},-1)">−</button>
+          <input type="number" inputmode="decimal" aria-label="Cantidad" value="${num(p.cantidad)}" onchange="cantidadMovil(${i},0,this.value)">
+          <button aria-label="Más" onclick="cantidadMovil(${i},1)">+</button></div></div>`; }).join('')
+    : '<div class="m-vacio">Busca un material abajo y toca Agregar.</div>');
+  $('#m-total-etq').textContent = r.d ? 'Total con IVA' : 'Total';
+  $('#barra-total').textContent = dinero(r.total);
+  if(PASO === 3) pintarHoja();
+  subtituloMovil();
+}
+// colores del PDF (los mismos que Configuración > Apariencia)
+const PDF_COLORES = [['Azul marino', ''], ['Verde', '#1f7a3d'], ['Grafito', '#374151'], ['Negro', '#111827']];
+const colorHoja = () => CFG.pdf_color || '#1f3a5f';
+function pintarHoja(){
+  $('#m-colores').innerHTML = PDF_COLORES.map(([n, c]) => `<button aria-label="${n}" title="${n}" class="${(CFG.pdf_color || '') === c ? 'activo' : ''}" style="background:${c || '#1f3a5f'}" onclick="colorPdfMovil('${c}')"></button>`).join('');
+  document.querySelectorAll('#m-iva button').forEach(b => b.classList.toggle('activo', b.dataset.d === (desglosar() ? '1' : '0')));
+  const d = desglosar(), ivaP = iva(), R = ULTIMO;
+  const hoy = new Date().toLocaleDateString('es-MX', {day: '2-digit', month: '2-digit', year: 'numeric'});
+  const folio = $('#folio-cot').hidden ? 'Sin folio' : $('#folio-cot').textContent;
+  const notas = [$('#c-notas').value.trim(), CFG.vigencia_dias ? 'Vigencia ' + CFG.vigencia_dias + ' días.' : ''].filter(Boolean).join('\n');
+  $('#m-hoja').innerHTML = `<div class="h-cab" style="background:${colorHoja()}"><div><b>${esc(CFG.empresa_nombre || 'Mi empresa')}</b>${esc(CFG.empresa_direccion || '')}</div>
+      <div class="h-der"><b>COTIZACIÓN</b><div>${esc(folio)}</div><div>${hoy}</div></div></div>
+    <div class="h-cli"><span class="h-suave">Cliente</span><b>${esc($('#c-nombre').value || 'Sin nombre')}</b><span class="h-suave">${esc($('#c-obra').value)}</span></div>
+    <table><thead><tr><th>Concepto</th><th class="n">Cant.</th><th class="n">Importe</th></tr></thead><tbody>
+      ${partidas.map(p => `<tr><td>${esc(p.descripcion)}</td><td class="n">${num(p.cantidad)} ${esc(p.unidad)}</td><td class="n">${dinero(importePartida(p).imp)}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="h-tot">${d || R.desc ? `<div>Subtotal ${dinero(R.sub)}</div>` : ''}${R.desc ? `<div>Descuento -${dinero(R.desc)}</div>` : ''}
+      ${d ? `<div>IVA ${ivaP}% ${dinero(R.ivaM)}</div>` : ''}<div class="g" style="color:${colorHoja()}">Total ${dinero(R.total)}</div>
+      ${R.antP ? `<div class="h-suave">Anticipo ${R.antP}%: ${dinero(R.total * R.antP / 100)}</div>` : ''}${d ? '' : '<div class="h-suave">Precios con IVA incluido</div>'}</div>
+    ${notas ? `<div class="h-notas">${esc(notas)}</div>` : ''}`;
+}
+function colorPdfMovil(c){
+  cambiarApariencia(c ? {pdf: 'otro', pdfColor: c} : {pdf: 'original'});
+  CFG.pdf_color = c; pintarHoja();
+}
+async function ivaMovil(v){
+  try{ await api('/api/config', {method: 'PUT', body: JSON.stringify({desglosar_iva: v})}); CFG.desglosar_iva = v; recalcular(); pintarHoja(); }
+  catch(e){ aviso('Error: ' + e.message); }
+}
+const enviarMovil = () => compartirActual();
+const descargarMovil = () => sinRepetir(async () => {
+  if(!partidas.length) return;
+  try{ descargarPdf((await guardarDatos()).id); }catch(e){ aviso('Error: ' + e.message); }
+});
+
+// ---------- teléfono: lista de cotizaciones ----------
+let COTS = [], FILTRO_COT = 'todas';
+const ESTADOS = {borrador: 'Borrador', enviada: 'Enviada', aceptada: 'Aceptada', rechazada: 'Rechazada'};
+function pintarCotsMovil(){
+  const hoy = new Date(), mes = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}`;
+  const acep = COTS.filter(c => c.estado === 'aceptada');
+  const porCobrar = acep.reduce((s, c) => s + num(c.total) * (1 - num(c.anticipo_pct) / 100), 0);
+  $('#m-stats').innerHTML = `<div>Este mes<b>${COTS.filter(c => String(c.fecha).startsWith(mes)).length}</b></div>
+    <div>Aceptadas<b>${acep.length}</b></div><div title="Lo que falta después del anticipo">Por cobrar<b>${dinero(porCobrar)}</b></div>`;
+  const cuenta = e => COTS.filter(c => c.estado === e).length;
+  $('#m-filtros').innerHTML = [['todas', 'Todas', COTS.length], ['borrador', 'Borrador', cuenta('borrador')], ['enviada', 'Enviadas', cuenta('enviada')],
+      ['aceptada', 'Aceptadas', cuenta('aceptada')], ['rechazada', 'Rechazadas', cuenta('rechazada')]]
+    .filter(([k, , n]) => k === 'todas' || n)
+    .map(([k, n, c]) => `<button class="${FILTRO_COT === k ? 'activo' : ''}" onclick="FILTRO_COT='${k}';pintarCotsMovil()">${n} · ${c}</button>`).join('');
+  const lista = COTS.filter(c => FILTRO_COT === 'todas' || c.estado === FILTRO_COT);
+  $('#m-lista-cot').innerHTML = lista.length ? lista.map(c => { const f = String(c.fecha || '').split('-');
+    return `<div class="m-cot" onclick="if(!event.target.closest('button'))abrirCotizacion(${c.id})">
+      <div class="c1"><span>${esc(c.folio)}${f.length === 3 ? ' · ' + f[2] + '/' + f[1] : ''}</span><span class="m-est ${esc(c.estado)}">${ESTADOS[c.estado] || esc(c.estado)}</span></div>
+      <div class="c2">${esc(c.cliente_nombre || 'Sin nombre')}</div>
+      <div class="c3"><span>${esc(c.obra || '')}</span><b>${dinero(c.total)}</b></div>
+      <div class="m-cot-acc" hidden id="acc-${c.id}">
+        <button class="btn chico" onclick="window.open('/api/cotizaciones/${c.id}/pdf')">PDF</button>
+        <button class="btn chico" onclick="compartir(${c.id})">Compartir</button>
+        <button class="btn chico" onclick="duplicar(${c.id})">Duplicar</button>
+        <button class="btn chico peligro" onclick="borrarCot(${c.id}, '${esc(c.folio)}')">Borrar</button></div>
+      <button class="enlace" style="margin-top:8px" onclick="$('#acc-${c.id}').hidden=!$('#acc-${c.id}').hidden">Más opciones</button></div>`; }).join('')
+    : '<p class="vacio">Todavía no hay cotizaciones.</p>';
+}
+
 // ---------- usar en el teléfono ----------
-function barraCotizacion(){ $('#barra-cot').classList.toggle('hay', partidas.length > 0 && $('#cotizar').classList.contains('activa')); }
+function barraCotizacion(){
+  const enCot = $('#cotizar').classList.contains('activa');
+  $('#barra-cot').classList.toggle('hay', partidas.length > 0 && enCot);
+  document.body.classList.toggle('en-cotizar', enCot);
+  document.body.classList.toggle('paso-3', enCot && PASO === 3);
+}
 async function cargarTelefono(){
   let t;
   try{ t = await api('/api/telefono'); }catch{ return; }        // desde el teléfono no se puede cambiar
