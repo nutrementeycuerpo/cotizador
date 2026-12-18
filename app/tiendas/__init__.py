@@ -42,6 +42,30 @@ def listar_tiendas() -> list[dict]:
     return [{"clave": t.clave, "nombre": t.nombre} for t in TIENDAS.values() if t.clave not in APAGADAS]
 
 
+def _clave_cache(t: Tienda, consulta: str, cfg: dict, limite: int) -> tuple:
+    return (t.clave, " ".join(traducir(t.clave, consulta).lower().split()), t.clave_cache(cfg), limite)
+
+
+async def precalentar(consultas: list[str], cfg: dict, claves=("comex", "costco"),
+                      vigencia: float = CACHE_SEGUNDOS - 3600):
+    """Deja buscadas de antemano las busquedas frecuentes en las tiendas lentas (abren navegador).
+
+    Asi, en el servidor gratis (poca CPU), lo que Freddy busca seguido sale al instante.
+    Solo vuelve a buscar lo que no esta en cache o esta por vencer. De una en una."""
+    hechas = 0
+    for consulta in consultas:
+        for clave in claves:
+            t = TIENDAS.get(clave)
+            if not t or clave in APAGADAS or not t.usar_cache:
+                continue
+            guardado = _CACHE.get(_clave_cache(t, consulta, cfg, 24))
+            if guardado and time.time() - guardado[0] < vigencia:
+                continue
+            await buscar_en_todas(consulta, cfg, [clave])
+            hechas += 1
+    return hechas
+
+
 async def buscar_en_todas(consulta: str, cfg: dict, claves: list[str] | None = None,
                           limite: int = 24) -> dict:
     """Busca en varias tiendas al mismo tiempo. Si una falla, las demas siguen."""
@@ -49,7 +73,7 @@ async def buscar_en_todas(consulta: str, cfg: dict, claves: list[str] | None = N
 
     async def una(t: Tienda):
         pedido = traducir(t.clave, consulta)     # "tabla roca" y "hojas de tablaroca" piden lo mismo
-        clave_cache = (t.clave, " ".join(pedido.lower().split()), t.clave_cache(cfg), limite)
+        clave_cache = _clave_cache(t, consulta, cfg, limite)
         guardado = _CACHE.get(clave_cache) if t.usar_cache else None
         if guardado and time.time() - guardado[0] < CACHE_SEGUNDOS:
             return t.clave, guardado[1], None

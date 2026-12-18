@@ -7,6 +7,8 @@ services:
     region: virginia            # junto a Supabase (us-east-1)
     healthCheckPath: /api/salud
     autoDeployTrigger: commit   # cada version nueva en GitHub se publica sola
+    buildFilter:                # cambios solo de la app de iPhone no rearman el servidor
+      paths: ["app/**", "static/**", "Dockerfile", "requirements.txt", "servidor/requirements-servidor.txt"]
     envVars:
       - key: DATABASE_URL       # Supabase > Connect > Session pooler (se escribe en Render, no va en el codigo)
         sync: false

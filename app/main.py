@@ -20,7 +20,7 @@ from . import VERSION, actualizacion, db, listas, respaldo, sucursales, sugerenc
 from .actualizacion import registrar_precio
 from .calculos import precio_venta_sin_iva, totales
 from .pdf import generar_pdf, nombre_archivo
-from .tiendas import TIENDAS, buscar_en_todas, listar_tiendas
+from .tiendas import TIENDAS, buscar_en_todas, listar_tiendas, precalentar
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
@@ -41,6 +41,11 @@ async def _tareas_de_fondo():
             await actualizacion.revision_diaria()
         except Exception as e:  # noqa: BLE001
             print("Actualizacion diaria fallo:", e)
+        if telefono.SERVIDOR:
+            try:   # servidor con poca CPU: lo que se busca seguido queda listo en Comex y Costco
+                await precalentar(busquedas_frecuentes(6) or ["pintura"], db.leer_config())
+            except Exception as e:  # noqa: BLE001
+                print("Precalentar busquedas fallo:", e)
         await asyncio.sleep(30 * 60)
 
 

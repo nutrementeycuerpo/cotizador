@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 export GIT_INDEX_FILE=$(mktemp -u)
 git read-tree HEAD
 git rm -q --cached CLAUDE.md LEEME.md
+git rm -q -r --cached --ignore-unmatch .github ios
 ARBOL=$(git write-tree)
 unset GIT_INDEX_FILE
 git fetch -q render main

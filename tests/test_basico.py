@@ -461,6 +461,21 @@ def test_respaldo():
     assert c.post("/api/respaldos/restaurar", data={"nombre": "../cotizador.db"}).status_code == 400
 
 
+def test_costco_api():
+    from app.tiendas.costco import parsear_api
+    datos = {"freeTextSearch": "inodoro", "products": [
+        {"name": "Inodoro Uno, 2 piezas", "code": "123", "url": "/p/123",
+         "price": {"value": 319.2}, "basePrice": {"value": 399.0}, "images": [{"url": "/img/1.jpg"}]},
+        {"name": "Oculto", "code": "9", "price": {"value": 10}, "hidePriceValue": True},
+        {"name": "Inodoro Uno, 2 piezas", "code": "123", "price": {"value": 319.2}},
+    ]}
+    r = parsear_api(datos, "Inodoro")
+    assert len(r) == 1 and r[0].precio == 319.2 and r[0].precio_lista == 399.0 and r[0].sku == "123"
+    assert r[0].url.startswith("https://")
+    # Costco cambio la palabra ("tinaco" -> "tint"): eso no es lo que se pidio
+    assert parsear_api({"freeTextSearch": "tint", "products": datos["products"]}, "tinaco") == []
+
+
 if __name__ == "__main__":
     for nombre, f in list(globals().items()):
         if nombre.startswith("test_"):
