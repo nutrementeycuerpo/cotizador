@@ -429,6 +429,27 @@ def editar_producto(pid: int, p: Producto):
     return _con_precio_venta([_producto(pid)], db.leer_config())[0]
 
 
+class PrecioPropio(BaseModel):
+    precio_venta: float          # sin IVA, como precio_unitario de las partidas
+
+
+@app.post("/api/productos/{pid}/precio")
+def fijar_precio(pid: int, p: PrecioPropio):
+    """El precio que quiere cobrar Freddy. Material: se guarda como su margen (si la tienda sube el costo, su precio
+    sube igual). Mano de obra: el costo ES el precio de venta con IVA."""
+    if p.precio_venta <= 0:
+        raise HTTPException(400, "El precio debe ser mayor que cero")
+    prod = _producto(pid)
+    iva = float(db.leer_config().get("iva_pct") or 16)
+    with db.conexion() as con:
+        if prod["tipo"] == "mano_obra" or not prod["costo"]:
+            con.execute("UPDATE productos SET costo=?, margen=0 WHERE id=?", (round(p.precio_venta * (1 + iva / 100), 2), pid))
+        else:
+            margen = (p.precio_venta * (1 + iva / 100) / prod["costo"] - 1) * 100
+            con.execute("UPDATE productos SET margen=? WHERE id=?", (round(margen, 4), pid))
+    return _con_precio_venta([_producto(pid)], db.leer_config())[0]
+
+
 @app.delete("/api/productos/{pid}")
 def borrar_producto(pid: int):
     print(f"{datetime.now():%Y-%m-%d %H:%M} borrado del catalogo: {_producto(pid)['nombre']}")

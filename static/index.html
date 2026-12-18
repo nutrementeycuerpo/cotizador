@@ -322,6 +322,9 @@
     .m-edit .ancho{grid-column:1/-1}
     .m-edit textarea{min-height:60px}
     .m-edit .acc{grid-column:1/-1;display:flex;justify-content:space-between}
+    .m-edit .m-gana{font-size:13px;color:var(--verde)}
+    .m-edit .m-check{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--texto)}.m-edit .m-check input{width:20px;height:20px}
+    .m-cambiar{border:0;background:none;padding:4px 0 0;font:inherit;font-size:13px;font-weight:700;color:var(--azul);cursor:pointer}
 
     /* buscador: se abre encima de todo con "Agregar material" */
     body.buscando #cotizar .dos-col>.buscador{display:block;position:fixed;inset:0;z-index:30;border-radius:0;overflow:auto;margin:0;padding:calc(12px + env(safe-area-inset-top)) 16px 40px;box-shadow:none}
@@ -2196,6 +2199,21 @@ function cantidadMovil(i, delta, valor){
   p.cantidad = centavos(c);
   pintarPartidas();
 }
+let GUARDAR_PRECIO = true;
+// El precio como lo ve el cliente: con IVA si el PDF lo lleva incluido, sin IVA si va aparte.
+const precioCliente = p => desglosar() ? centavos(num(p.precio_unitario)) : centavos(num(p.precio_unitario) * (1 + iva()/100));
+async function precioMovil(i, valor){
+  const p = partidas[i], v = num(valor);
+  if(!p || v <= 0){ aviso('Escribe un precio mayor que cero'); pintarPartidas(); return; }
+  const sinIva = desglosar() ? v : v / (1 + iva()/100);
+  p.precio_unitario = Math.round(sinIva * 10000) / 10000;
+  pintarPartidas();
+  if(p.producto_id && GUARDAR_PRECIO){
+    try{ await api(`/api/productos/${p.producto_id}/precio`, {method: 'POST', body: JSON.stringify({precio_venta: p.precio_unitario})});
+      aviso('Precio guardado para la próxima vez'); cargarPopulares(); }
+    catch(e){ aviso('No se guardó el precio: ' + e.message); }
+  }
+}
 function editarMovil(i){ EDIT_I = EDIT_I === i ? -1 : i; pintarPartidas(); }
 function itemMovil(p, i){
   const {pu, imp} = importePartida(p), t = tiendaPartida(p.tienda);
@@ -2203,14 +2221,17 @@ function itemMovil(p, i){
     <div class="m-badge ${num(p.costo) ? tonoUnidad(p.unidad) : 'b-verde'}">${num(p.cantidad)}×</div>
     <div><div class="m-nom" onclick="editarMovil(${i})">${esc(nombreBonito(p.descripcion))}</div>
       <div class="m-det">${t ? esc(t) + ' · ' : ''}${dinero(pu)} / ${esc(p.unidad)}</div>
-      <div class="m-imp">${dinero(imp)}</div></div>
+      <div class="m-imp">${dinero(imp)}</div>
+      ${EDIT_I === i ? '' : `<button class="m-cambiar" onclick="editarMovil(${i})">Cambiar precio</button>`}</div>
     <div class="m-paso-cant"><button aria-label="Menos" onclick="cantidadMovil(${i},-1)">−</button>
       <input type="number" inputmode="decimal" aria-label="Cantidad" value="${num(p.cantidad)}" onchange="cantidadMovil(${i},0,this.value)">
       <button aria-label="Más" onclick="cantidadMovil(${i},1)">+</button></div>
     ${EDIT_I === i ? `<div class="m-edit">
       <label class="ancho">Descripción<textarea onchange="partidas[${i}].descripcion=this.value.replace(/\\n/g,' ');pintarPartidas()">${esc(p.descripcion)}</textarea></label>
       <label>Unidad<input value="${esc(p.unidad)}" onchange="partidas[${i}].unidad=this.value;pintarPartidas()"></label>
-      <label>Precio sin IVA<input type="number" inputmode="decimal" step="0.01" value="${p.precio_unitario}" onchange="partidas[${i}].precio_unitario=num(this.value);pintarPartidas()"></label>
+      <label>Precio al cliente${desglosar() ? ' (sin IVA)' : ''}<input type="number" inputmode="decimal" step="0.01" value="${precioCliente(p)}" onchange="precioMovil(${i}, this.value)"></label>
+      ${num(p.costo) ? `<div class="ancho m-gana">En tienda cuesta ${dinero(p.costo)}. Ganas ${dinero(num(p.precio_unitario) - num(p.costo) / (1 + iva()/100))} por ${esc(p.unidad)} (sin IVA).</div>` : ''}
+      ${p.producto_id ? `<label class="ancho m-check"><input type="checkbox" id="pg-${i}" ${GUARDAR_PRECIO ? 'checked' : ''} onchange="GUARDAR_PRECIO=this.checked"> Usar este precio la próxima vez</label>` : ''}
       <div class="acc"><button class="btn chico peligro" onclick="EDIT_I=-1;partidas.splice(${i},1);pintarPartidas()">Quitar</button>
         <button class="btn chico prim" onclick="EDIT_I=-1;pintarPartidas()">Listo</button></div></div>` : ''}</div>`;
 }

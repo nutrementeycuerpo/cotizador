@@ -461,6 +461,21 @@ def test_respaldo():
     assert c.post("/api/respaldos/restaurar", data={"nombre": "../cotizador.db"}).status_code == 400
 
 
+def test_precio_propio():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app)
+    # material: el precio que escribe Freddy se guarda como su margen
+    prod = c.post("/api/productos", json={"nombre": "Panel prueba precio", "unidad": "hoja", "costo": 232.0, "tienda": "homedepot"}).json()
+    r = c.post(f"/api/productos/{prod['id']}/precio", json={"precio_venta": 250.0}).json()
+    assert r["precio_venta"] == 250.0, r
+    # mano de obra: el costo es el precio con IVA
+    mo = c.post("/api/productos", json={"nombre": "Colocación prueba", "unidad": "m²", "costo": 116.0, "tipo": "mano_obra", "margen": 0}).json()
+    r = c.post(f"/api/productos/{mo['id']}/precio", json={"precio_venta": 150.0}).json()
+    assert r["precio_venta"] == 150.0 and r["costo"] == 174.0, r
+    assert c.post(f"/api/productos/{mo['id']}/precio", json={"precio_venta": 0}).status_code == 400
+
+
 def test_costco_api():
     from app.tiendas.costco import parsear_api
     datos = {"freeTextSearch": "inodoro", "products": [
