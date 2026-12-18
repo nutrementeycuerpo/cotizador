@@ -252,10 +252,9 @@
     nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 12px;border-top:0;opacity:1;font-size:13px}
     nav button .ico{display:block}
     nav button.activo{color:var(--azul);font-weight:700}
-    body.en-cotizar nav{display:none}
-    body.en-cotizar main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
-    body.en-cotizar #barra-cot.hay{bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(16,24,40,.06)}
-    body.en-cotizar #aviso{bottom:calc(110px + env(safe-area-inset-bottom))}
+    body.en-cotizar main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+    body.en-cotizar #barra-cot.hay{bottom:calc(66px + env(safe-area-inset-bottom));padding:10px 14px;box-shadow:0 -6px 18px rgba(16,24,40,.06)}
+    body.en-cotizar #aviso{bottom:calc(150px + env(safe-area-inset-bottom))}
     main{padding-top:0}
     /* pasos */
     #cotizar .m-p1,#cotizar .m-p2,#cotizar .m-p3,#cotizar .dos-col>.buscador,#cotizar .col-cot{display:none}
@@ -303,15 +302,15 @@
     /* barra de abajo */
     #barra-cot .m-total{display:flex;flex-direction:column;line-height:1.1}
     #barra-cot .m-total span{font-size:13px;color:var(--suave)}#barra-cot .m-total b{font-size:22px;font-weight:800}
-    .m-siguiente{flex:1;max-width:250px;border:0;border-radius:18px;background:#f59e0b;color:#1d2330;font:inherit;font-weight:800;font-size:17px;padding:16px;cursor:pointer}
+    .m-siguiente{flex:1;max-width:230px;border:0;border-radius:16px;background:#f59e0b;color:#1d2330;font:inherit;font-weight:800;font-size:16px;padding:13px;cursor:pointer}
     .m-siguiente::after{content:"  ›";font-size:20px}
     .m-acciones{display:none;flex:1;flex-direction:column;gap:10px}
-    .m-acciones button{flex:1;border:1px solid var(--borde-2);border-radius:16px;background:var(--tarjeta);color:var(--azul);font:inherit;font-weight:700;font-size:16px;padding:13px;cursor:pointer}
+    .m-acciones button{flex:1;border:1px solid var(--borde-2);border-radius:14px;background:var(--tarjeta);color:var(--azul);font:inherit;font-weight:700;font-size:15px;padding:10px;cursor:pointer}
     .m-acciones>div{display:flex;gap:10px}
-    .m-acciones .m-wa{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--verde);border-color:var(--verde);color:#fff;font-size:18px;padding:16px}
+    .m-acciones .m-wa{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--verde);border-color:var(--verde);color:#fff;font-size:17px;padding:13px}
     body.paso-3 #barra-cot .m-total,body.paso-3 .m-siguiente{display:none}
     body.paso-3 .m-acciones{display:flex}
-    body.paso-3 main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+    body.paso-3 main{padding-bottom:calc(250px + env(safe-area-inset-bottom))}
     /* vista previa del PDF */
     .m-pdf-op{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
     .m-colores{display:flex;gap:6px}
@@ -352,6 +351,41 @@
     .m-est.aceptada{background:var(--verde-f);color:var(--verde)}.m-est.rechazada{background:var(--rojo-f);color:var(--rojo)}
     .m-cot-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
     .m-cot-acc[hidden]{display:none}
+
+    /* buscador */
+    #cotizar .buscador{padding:14px}
+    #cotizar .pestanas{border:0;padding:0;gap:6px;margin-bottom:14px}
+    #cotizar .pestana{border:0;border-radius:999px;background:var(--sutil);padding:8px 14px;font-size:14px;color:var(--suave)}
+    #cotizar .pestana.activa{background:var(--acento);color:var(--sobre)}
+    .caja-busqueda input{border-radius:14px;padding:12px 14px}
+    #btn-buscar{border-radius:14px;padding:12px 18px;font-size:16px}
+    .tiendas-fila{flex-wrap:wrap;margin-top:12px;gap:8px}
+    .tiendas-fila .etiqueta-fila{display:none}
+    .chips-tiendas{flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;flex:1 1 100%}
+    .chip-tienda{flex:none;position:relative;border:1px solid var(--borde-2);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+    .chip-tienda input{position:absolute;opacity:0;width:0;height:0}
+    .chip-tienda:has(input:checked){background:var(--tinte);border-color:transparent;color:var(--azul)}
+    .chip-tienda:has(input:focus-visible){outline:2px solid var(--foco)}
+    .tiendas-fila .enlace{flex:none;font-size:13px}
+    .res .foto{border-radius:12px}
+    .bienvenida{text-align:center}
+    /* tarjeta del cliente */
+    #t-cliente #titulo-cot,#t-cliente #folio-cot,#t-cliente .fila>.fila>.btn{display:none}
+    #t-cliente>.fila:first-child{display:block}
+    #t-cliente>.fila:first-child::before{content:"Datos del cliente";font-size:18px;font-weight:800;display:block;margin-bottom:10px}
+    #t-cliente #estado-cot{width:100%!important}
+    #cotizar .col-cot table,#cotizar #nota-precios,#cotizar .col-cot h2{display:none}
+    #cotizar .col-cot .tarjeta::before{content:"Precio y notas";font-size:18px;font-weight:800;display:block;margin-bottom:4px}
+    /* editar un concepto en la lista */
+    .m-edit{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--sutil);border-radius:14px;padding:12px}
+    .m-edit label{font-size:12px;color:var(--suave)}
+    .m-edit .ancho{grid-column:1/-1}
+    .m-edit textarea{min-height:60px}
+    .m-edit .acc{grid-column:1/-1;display:flex;justify-content:space-between}
+    .m-nom::after{content:" · editar";font-weight:500;font-size:12px;color:var(--azul)}
+    .m-cots-tit{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .m-cots-tit h2{margin:0!important}
+    .m-cots-tit button{border:0;border-radius:14px;background:#f59e0b;color:#1d2330;font:inherit;font-weight:800;font-size:15px;padding:10px 14px;cursor:pointer}
     #p-tiendas .atajos{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:12px -14px 0;padding:0 14px 4px;scrollbar-width:none}
     #p-tiendas .atajos[hidden]{display:none}
     #p-tiendas .atajo{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;background:var(--tinte);color:var(--azul)}
@@ -535,7 +569,7 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
         <div class="caja-busqueda sug-caja">
           <input id="q" autocomplete="off" placeholder="Material, marca o medida"
                  role="combobox" aria-autocomplete="list" aria-controls="sug-lista" aria-expanded="false" aria-label="Material a buscar">
-          <button class="btn prim grande" id="btn-buscar" onclick="buscar()">Buscar precios</button>
+          <button class="btn prim grande" id="btn-buscar" onclick="buscar()"><span class="largo">Buscar precios</span><span class="corto">Buscar</span></button>
           <div class="sug-lista" id="sug-lista" role="listbox"></div>
         </div>
         <div class="atajos" id="populares" hidden></div>
@@ -623,7 +657,7 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
 <!-- ======================= COTIZACIONES ======================= -->
 <section id="cotizaciones" class="vista">
   <div class="m-cots solo-movil">
-    <div class="m-cots-cab"><h2>Mis cotizaciones</h2><div class="m-stats" id="m-stats"></div></div>
+    <div class="m-cots-cab"><div class="m-cots-tit"><h2>Mis cotizaciones</h2><button onclick="nuevaCotizacion();irA('cotizar')">+ Nueva</button></div><div class="m-stats" id="m-stats"></div></div>
     <div class="m-filtros" id="m-filtros"></div>
     <div id="m-lista-cot"></div>
   </div>
@@ -1946,7 +1980,8 @@ async function guardarApariencia(){
 }
 
 // ---------- teléfono: cotización en 3 pasos ----------
-let PASO = 1;
+let PASO = 1, EDIT_I = -1;
+function editarMovil(i){ EDIT_I = EDIT_I === i ? -1 : i; pintarPartidas(); }
 const esMovil = () => matchMedia('(max-width:720px)').matches;
 const NOMBRES_TIENDA = {homedepot: 'Home Depot', comex: 'Comex', construrama: 'Construrama', costco: 'Costco'};
 const tiendaPartida = c => (tiendas.find(t => t.clave === c) || {}).nombre || NOMBRES_TIENDA[c]
@@ -2005,12 +2040,18 @@ function pintarMovil(r){
     (cuantos ? partidas.map((p, i) => { const {pu, imp} = importePartida(p), t = tiendaPartida(p.tienda);
       return `<div class="m-item">
         <div class="m-badge ${num(p.costo) ? tonoUnidad(p.unidad) : 'b-verde'}">${num(p.cantidad)}×</div>
-        <div><div class="m-nom" onclick="pasoMovil(2)" title="Editar">${esc(p.descripcion)}</div>
+        <div><div class="m-nom" onclick="editarMovil(${i})" title="Editar">${esc(p.descripcion)}</div>
           <div class="m-det">${t ? esc(t) + ' · ' : ''}${dinero(pu)} / ${esc(p.unidad)}</div>
           <div class="m-imp">${dinero(imp)}</div></div>
         <div class="m-paso-cant"><button aria-label="Menos" onclick="cantidadMovil(${i},-1)">−</button>
           <input type="number" inputmode="decimal" aria-label="Cantidad" value="${num(p.cantidad)}" onchange="cantidadMovil(${i},0,this.value)">
-          <button aria-label="Más" onclick="cantidadMovil(${i},1)">+</button></div></div>`; }).join('')
+          <button aria-label="Más" onclick="cantidadMovil(${i},1)">+</button></div>
+        ${EDIT_I === i ? `<div class="m-edit">
+          <label class="ancho">Descripción<textarea onchange="partidas[${i}].descripcion=this.value.replace(/\\n/g,' ');pintarPartidas()">${esc(p.descripcion)}</textarea></label>
+          <label>Unidad<input value="${esc(p.unidad)}" onchange="partidas[${i}].unidad=this.value;pintarPartidas()"></label>
+          <label>Precio sin IVA<input type="number" inputmode="decimal" step="0.01" value="${p.precio_unitario}" onchange="partidas[${i}].precio_unitario=num(this.value);pintarPartidas()"></label>
+          <div class="acc"><button class="btn chico peligro" onclick="EDIT_I=-1;partidas.splice(${i},1);pintarPartidas()">Quitar</button>
+            <button class="btn chico prim" onclick="EDIT_I=-1;pintarPartidas()">Listo</button></div></div>` : ''}</div>`; }).join('')
     : '<div class="m-vacio">Toca uno de Agregar rápido o busca un material abajo.</div>');
   $('#m-total-etq').textContent = r.d ? 'Total con IVA' : 'Total';
   $('#barra-total').textContent = dinero(r.total);
