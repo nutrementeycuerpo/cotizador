@@ -355,6 +355,17 @@ def _con_precio_venta(prods: list[dict], cfg: dict) -> list[dict]:
     return prods
 
 
+@app.get("/api/productos/populares")
+def productos_populares(limite: int = 8):
+    """Lo que mas se ha puesto en cotizaciones: para agregarlo con un toque."""
+    with db.conexion() as con:
+        filas = db.filas_a_dicts(con.execute(
+            "SELECT p.*, COUNT(*) AS usos, MAX(pa.cotizacion_id) AS ultima FROM partidas pa "
+            "JOIN productos p ON p.id = pa.producto_id GROUP BY p.id ORDER BY usos DESC, ultima DESC LIMIT ?",
+            (limite,)).fetchall())
+    return _con_precio_venta(filas, db.leer_config())
+
+
 @app.get("/api/productos")
 def listar_productos(q: str = ""):
     with db.conexion() as con:

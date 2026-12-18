@@ -101,6 +101,8 @@
   .sug-item b{font-weight:600;color:var(--azul)}
   .sug-fuente{font-size:11px;color:var(--suave);white-space:nowrap}
   .atajos{display:flex;gap:4px 12px;flex-wrap:wrap;margin-top:10px}
+  .etq-atajos{align-self:center}
+  .atajo.popular b{font-weight:600;color:var(--suave)}
   .atajo{font:inherit;font-size:12px;border:0;background:none;padding:0;cursor:pointer;color:var(--azul);text-decoration:underline}
   .atajo:hover{text-decoration:none}
   .bloque-cat{border-bottom:1px solid var(--borde);padding:0 0 6px;margin:8px 0}
@@ -350,6 +352,12 @@
     .m-est.aceptada{background:var(--verde-f);color:var(--verde)}.m-est.rechazada{background:var(--rojo-f);color:var(--rojo)}
     .m-cot-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
     .m-cot-acc[hidden]{display:none}
+    #p-tiendas .atajos{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:12px -14px 0;padding:0 14px 4px;scrollbar-width:none}
+    #p-tiendas .atajos[hidden]{display:none}
+    #p-tiendas .atajo{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;background:var(--tinte);color:var(--azul)}
+    #p-tiendas .atajo.popular{background:var(--tarjeta);border:1px solid var(--borde-2);color:var(--texto)}
+    #p-tiendas .atajo.listo{background:var(--verde-f);border-color:var(--verde)}
+    #p-tiendas .etq-atajos{flex:none;font-size:13px}
     #cotizar .tarjeta{border:0;border-radius:22px;box-shadow:var(--sombra)}
   }
   /* ---------- recuadros (Configuración > Apariencia) ---------- */
@@ -530,12 +538,13 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
           <button class="btn prim grande" id="btn-buscar" onclick="buscar()">Buscar precios</button>
           <div class="sug-lista" id="sug-lista" role="listbox"></div>
         </div>
+        <div class="atajos" id="populares" hidden></div>
+        <div class="atajos" id="atajos"></div>
         <div class="tiendas-fila">
           <span class="etiqueta-fila">Buscar en:</span>
           <div class="chips-tiendas" id="tiendas-check"></div>
           <button class="enlace" onclick="abrirMapa()" >Ver tiendas en el mapa</button>
         </div>
-        <div class="atajos" id="atajos"></div>
         <div class="barra-color" id="barra-color" hidden></div>
         <div class="barra-res" id="barra-res" hidden>
           <div class="segmentado" role="group" aria-label="Ordenar resultados">
@@ -1375,12 +1384,30 @@ const agregarLista = () => sinRepetir(async () => {
   if(n) despuesDeAgregar(`${n} ${n === 1 ? 'material agregado' : 'materiales agregados'} a la cotización`);
 });
 
+// Lo que más se cotiza (tablaroca, pintura y boquilla, sobre todo): mientras no haya historial se sugieren estos.
+const SUGERIDOS = ['tablaroca', 'pintura vinílica 19 L', 'boquilla', 'redimix', 'perfacinta', 'tornillo tablaroca', 'canal tablaroca', 'impermeabilizante'];
 async function cargarAtajos(){
   try{
     const t = await api('/api/busquedas/frecuentes?limite=8');
-    $('#atajos').innerHTML = t.length ? '<span class="suave" style="align-self:center">Frecuentes:</span>' + t.map(x =>
-      `<button class="atajo" onclick='$("#q").value=${JSON.stringify(x).replace(/'/g, "&#39;")};buscar()'>${esc(x)}</button>`).join('') : '';
+    const lista = [...t, ...SUGERIDOS.filter(x => !t.some(y => quitarAcentos(y) === quitarAcentos(x)))].slice(0, 8);
+    $('#atajos').innerHTML = `<span class="suave etq-atajos">${t.length ? 'Buscar:' : 'Sugerencias:'}</span>` + lista.map(x =>
+      `<button class="atajo" onclick='$("#q").value=${JSON.stringify(x).replace(/'/g, "&#39;")};buscar()'>${esc(x)}</button>`).join('');
   }catch{}
+  cargarPopulares();
+}
+let POPULARES = [];
+async function cargarPopulares(){
+  try{ POPULARES = await api('/api/productos/populares?limite=8'); }catch{ return; }
+  $('#populares').hidden = !POPULARES.length;
+  $('#populares').innerHTML = '<span class="suave etq-atajos">Agregar rápido:</span>' + POPULARES.map((p, i) =>
+    `<button class="atajo popular" title="Agregar ${esc(p.nombre)}" onclick="agregarPopular(${i}, this)">${esc(p.nombre.length > 34 ? p.nombre.slice(0, 32) + '…' : p.nombre)} <b>${dinero(p.precio_venta)}</b></button>`).join('');
+}
+function agregarPopular(i, b){
+  const p = POPULARES[i]; if(!p) return;
+  const ya = partidas.find(x => x.producto_id === p.id);
+  if(ya){ ya.cantidad = num(ya.cantidad) + 1; pintarPartidas(); aviso(`${p.nombre}: ${ya.cantidad}`); }
+  else agregarDeCatalogo(p);
+  if(b){ b.classList.add('listo'); setTimeout(() => b.classList.remove('listo'), 900); }
 }
 function textoExistencias(ex){
   if(!ex) return '';
@@ -1654,7 +1681,7 @@ function datosCot(){
 async function guardarDatos(){
   const c = cotId ? await api('/api/cotizaciones/' + cotId, {method:'PUT', body: JSON.stringify(datosCot())})
                   : await api('/api/cotizaciones', {method:'POST', body: JSON.stringify(datosCot())});
-  cotId = c.id; mostrarFolio(c.folio); aviso('Cotización ' + c.folio + ' guardada');
+  cotId = c.id; mostrarFolio(c.folio); aviso('Cotización ' + c.folio + ' guardada'); cargarPopulares();
   return c;
 }
 const guardar = verPdf => sinRepetir(async () => {
@@ -1984,7 +2011,7 @@ function pintarMovil(r){
         <div class="m-paso-cant"><button aria-label="Menos" onclick="cantidadMovil(${i},-1)">−</button>
           <input type="number" inputmode="decimal" aria-label="Cantidad" value="${num(p.cantidad)}" onchange="cantidadMovil(${i},0,this.value)">
           <button aria-label="Más" onclick="cantidadMovil(${i},1)">+</button></div></div>`; }).join('')
-    : '<div class="m-vacio">Busca un material abajo y toca Agregar.</div>');
+    : '<div class="m-vacio">Toca uno de Agregar rápido o busca un material abajo.</div>');
   $('#m-total-etq').textContent = r.d ? 'Total con IVA' : 'Total';
   $('#barra-total').textContent = dinero(r.total);
   if(PASO === 3) pintarHoja();
