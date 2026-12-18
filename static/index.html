@@ -241,119 +241,93 @@
     .t-movil td:empty{display:none}.t-movil td.todo{flex:1 1 100%}.t-movil td.todo .fila{justify-content:flex-start!important;flex-wrap:wrap!important}
     .t-movil td[data-t]{flex:1 1 28%}.t-movil td[data-t]::before{content:attr(data-t);display:block;font-size:12px;color:var(--suave)}
   }
-  /* ---------- Teléfono: cotización en 3 pasos, vista previa del PDF y tarjetas de cotizaciones ---------- */
-  .solo-movil,nav .ico{display:none}
+  /* ---------- Teléfono: diseño de César (cotización en pasos, vista previa del PDF, tarjetas de cotizaciones) ---------- */
+  .solo-movil,nav .ico,.m-busc-cab{display:none}
   @media (max-width:720px){
     .solo-escritorio{display:none!important}
     .solo-movil{display:block}
+    body{background:var(--fondo)}
     header h1.marca{display:none}
-    header{padding:0;min-height:0;border:0}
+    header{padding:0;min-height:0;border:0;position:static}
     nav{background:var(--tarjeta);color:var(--suave);border-top:1px solid var(--borde)}
     nav button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px 12px;border-top:0;opacity:1;font-size:13px}
     nav button .ico{display:block}
-    nav button.activo{color:var(--azul);font-weight:700}
-    body.en-cotizar main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
-    body.en-cotizar #barra-cot.hay{bottom:calc(66px + env(safe-area-inset-bottom));padding:10px 14px;box-shadow:0 -6px 18px rgba(16,24,40,.06)}
-    body.en-cotizar #aviso{bottom:calc(150px + env(safe-area-inset-bottom))}
-    main{padding-top:0}
-    /* pasos */
+    nav button.activo{color:var(--texto);font-weight:700}
+    main{padding:0 16px calc(100px + env(safe-area-inset-bottom))}
+    body.en-cotizar main{padding-bottom:calc(180px + env(safe-area-inset-bottom))}
+    body.paso-3 main{padding-bottom:calc(260px + env(safe-area-inset-bottom))}
+    #cambios-dia:not(:empty){margin-top:12px}
+
+    /* qué se ve en cada paso */
     #cotizar .m-p1,#cotizar .m-p2,#cotizar .m-p3,#cotizar .dos-col>.buscador,#cotizar .col-cot{display:none}
-    #cotizar[data-paso="1"] .m-p1,#cotizar[data-paso="1"] .dos-col>.buscador{display:block}
+    #cotizar[data-paso="1"] .m-p1{display:block}
     #cotizar[data-paso="2"] .m-p2,#cotizar[data-paso="2"] .col-cot{display:block}
     #cotizar[data-paso="3"] .m-p3{display:block}
-    #cotizar[data-paso="3"] .dos-col{display:none}
-    #cotizar .col-cot .tarjeta>.fila:last-child{display:none}
-    .m-cab{display:flex;align-items:center;gap:14px;padding:12px 4px 10px;position:sticky;top:0;z-index:6;background:var(--fondo)}
-    .m-cab h2{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em}
-    .m-sub{color:var(--suave);font-size:14px}
-    .m-atras{width:46px;height:46px;flex:none;display:grid;place-items:center;border:0;border-radius:14px;background:var(--tinte);color:var(--azul);cursor:pointer}
-    .m-pasos{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 4px 14px}
-    .m-pasos button{background:none;border:0;padding:0;text-align:left;font:inherit;font-size:13px;font-weight:700;color:var(--apagado);cursor:pointer}
-    .m-pasos i{display:block;height:4px;border-radius:4px;background:var(--borde);margin-bottom:8px}
-    .m-pasos button.hecho{color:var(--azul)}.m-pasos button.hecho i{background:var(--acento)}
-    /* resumen */
-    .m-resumen{background:var(--acento);color:var(--sobre);border-radius:22px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden}
-    .m-resumen::after{content:"";position:absolute;right:-50px;top:-60px;width:190px;height:190px;border-radius:50%;background:color-mix(in srgb,var(--sobre) 12%,transparent)}
-    .m-resumen .r-etq{opacity:.85;font-size:14px;position:relative}
-    .m-resumen .r-total{font-size:36px;font-weight:800;letter-spacing:-.02em;margin:2px 0 14px;position:relative}
-    .m-barra{display:flex;height:8px;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--sobre) 20%,transparent);position:relative}
-    .m-barra .mat{background:#f59e0b}.m-barra .mo{background:#93c5fd}
-    .m-leyenda{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px;font-size:13px;position:relative}
-    .m-leyenda span{display:flex;align-items:center;gap:6px;opacity:.85}
-    .m-leyenda b{display:block;font-size:16px;margin-top:2px}
-    .m-leyenda .pt{width:9px;height:9px;border-radius:50%;flex:none}
-    .m-leyenda .gan{color:#86efac}
-    /* lista de conceptos */
-    .m-caja{background:var(--tarjeta);border-radius:22px;padding:6px 16px;margin-bottom:14px;box-shadow:var(--sombra)}
-    .m-caja-cab{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--linea)}
-    .m-caja-cab h3{margin:0;font-size:18px;font-weight:800}.m-caja-cab span{color:var(--suave);font-size:12px}
-    .m-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--linea)}
-    .m-item:last-child{border-bottom:0}
-    .m-badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13px}
-    .m-badge.b-ambar{background:var(--ambar-f);color:var(--ambar)}.m-badge.b-azul{background:var(--tinte);color:var(--azul)}
-    .m-badge.b-verde{background:var(--verde-f);color:var(--verde)}.m-badge.b-gris{background:var(--linea);color:var(--suave)}
-    .m-nom{font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
-    .m-det{color:var(--suave);font-size:13px;margin-top:2px}
-    .m-imp{font-weight:800;font-size:16px;margin-top:2px}
-    .m-paso-cant{display:flex;align-items:center;background:var(--tinte);border-radius:14px}
-    .m-paso-cant button{width:36px;height:42px;border:0;background:none;font-size:22px;font-weight:700;color:var(--azul);cursor:pointer}
-    .m-paso-cant input{width:44px;border:0;background:none;text-align:center;font-weight:800;font-size:16px;padding:0;color:var(--texto)}
-    .m-vacio{padding:18px 0;color:var(--suave);text-align:center}
-    /* barra de abajo */
-    #barra-cot .m-total{display:flex;flex-direction:column;line-height:1.1}
-    #barra-cot .m-total span{font-size:13px;color:var(--suave)}#barra-cot .m-total b{font-size:22px;font-weight:800}
-    .m-siguiente{flex:1;max-width:230px;border:0;border-radius:16px;background:#f59e0b;color:#1d2330;font:inherit;font-weight:800;font-size:16px;padding:13px;cursor:pointer}
-    .m-siguiente::after{content:"  ›";font-size:20px}
-    .m-acciones{display:none;flex:1;flex-direction:column;gap:10px}
-    .m-acciones button{flex:1;border:1px solid var(--borde-2);border-radius:14px;background:var(--tarjeta);color:var(--azul);font:inherit;font-weight:700;font-size:15px;padding:10px;cursor:pointer}
-    .m-acciones>div{display:flex;gap:10px}
-    .m-acciones .m-wa{display:flex;justify-content:center;align-items:center;gap:8px;background:var(--verde);border-color:var(--verde);color:#fff;font-size:17px;padding:13px}
-    body.paso-3 #barra-cot .m-total,body.paso-3 .m-siguiente{display:none}
-    body.paso-3 .m-acciones{display:flex}
-    body.paso-3 main{padding-bottom:calc(250px + env(safe-area-inset-bottom))}
-    /* vista previa del PDF */
-    .m-pdf-op{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
-    .m-colores{display:flex;gap:6px}
-    .m-colores button{width:34px;height:34px;border-radius:50%;border:3px solid var(--tarjeta);box-shadow:0 0 0 1px var(--borde-2);cursor:pointer}
+    #cotizar[data-paso="3"] .m-pasos{display:none!important}
+    #cotizar .tarjeta{border:0;border-radius:22px;box-shadow:var(--sombra);padding:18px}
+
+    /* cabecera blanca */
+    .m-top{background:var(--tarjeta);margin:0 -16px 16px;padding:calc(12px + env(safe-area-inset-top)) 16px 0;border-bottom:1px solid var(--borde);position:sticky;top:0;z-index:6}
+    .m-cab{display:flex;align-items:center;gap:14px;padding-bottom:14px}
+    .m-cab h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--texto)}
+    .m-sub{color:var(--suave);font-size:15px;margin-top:2px}
+    .m-atras{width:48px;height:48px;flex:none;display:grid;place-items:center;border:0;border-radius:14px;background:var(--tinte);color:var(--texto);cursor:pointer}
+    .m-pasos{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:12px}
+    .m-pasos button{background:none;border:0;padding:0;text-align:left;font:inherit;font-size:14px;font-weight:700;color:var(--apagado);cursor:pointer}
+    .m-pasos i{display:block;height:4px;border-radius:4px;background:var(--borde-2);margin-bottom:10px}
+    .m-pasos button.hecho{color:var(--texto)}.m-pasos button.hecho i{background:var(--acento)}
+    .m-pdf-op{display:none;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px}
+    #cotizar[data-paso="3"] .m-pdf-op{display:flex}
+    .m-colores{display:flex;gap:8px}
+    .m-colores button{width:38px;height:38px;border-radius:50%;border:3px solid var(--tarjeta);box-shadow:0 0 0 1px var(--borde-2);cursor:pointer;padding:0}
     .m-colores button.activo{box-shadow:0 0 0 3px #f59e0b}
     .m-seg{display:flex;background:var(--tinte);border-radius:14px;padding:4px}
     .m-seg button{border:0;background:none;font:inherit;font-weight:700;font-size:13px;padding:9px 10px;border-radius:11px;color:var(--texto);cursor:pointer;white-space:nowrap}
     .m-seg button.activo{background:var(--tarjeta);box-shadow:var(--sombra)}
-    .m-hoja{background:#fff;color:#1d2330;border-radius:14px;overflow:hidden;box-shadow:var(--sombra);font-size:14px}
-    .m-hoja .h-cab{color:#fff;padding:16px;display:flex;justify-content:space-between;gap:10px}
-    .m-hoja .h-cab b{font-size:17px;display:block}.m-hoja .h-der{text-align:right;white-space:nowrap}.m-hoja .h-der b{color:#fbbf24;font-size:14px}
-    .m-hoja .h-cli{padding:14px 16px;border-bottom:1px solid #eef1f5}.m-hoja .h-cli b{font-size:17px;display:block}
-    .m-hoja .h-suave{color:#667085}
-    .m-hoja table{border-collapse:collapse;margin:0 16px;width:calc(100% - 32px)}
-    .m-hoja th{text-align:left;color:#475467;font-size:13px;padding:12px 0 8px;border-bottom:2px solid #dfe4ea;background:none}
-    .m-hoja td{padding:9px 0;border-bottom:1px solid #eef1f5;vertical-align:top}
-    .m-hoja .n{text-align:right;white-space:nowrap;padding-left:8px}
-    .m-hoja .h-tot{text-align:right;padding:12px 16px;line-height:1.7}.m-hoja .h-tot .g{font-size:20px;font-weight:800}
-    .m-hoja .h-notas{background:#f8fafc;padding:12px 16px;color:#667085;white-space:pre-line}
-    /* cotizaciones */
-    #cotizaciones .m-cots{margin:0 -12px}
-    .m-cots-cab{background:var(--acento);color:var(--sobre);padding:calc(20px + env(safe-area-inset-top)) 16px 22px;border-radius:0 0 24px 24px}
-    .m-cots-cab h2{margin:0 0 16px;font-size:30px;font-weight:800;letter-spacing:-.02em;color:inherit}
-    .m-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .m-stats div{background:color-mix(in srgb,var(--sobre) 12%,transparent);border-radius:14px;padding:10px 12px;font-size:13px}
-    .m-stats b{display:block;font-size:19px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .m-filtros{display:flex;gap:8px;overflow-x:auto;padding:16px;scrollbar-width:none}
-    .m-filtros button{flex:none;border:1px solid var(--borde-2);background:var(--tarjeta);color:var(--texto);border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
-    .m-filtros button.activo{background:var(--acento);border-color:var(--acento);color:var(--sobre)}
-    #m-lista-cot{padding:0 16px}
-    .m-cot{background:var(--tarjeta);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--sombra);cursor:pointer}
-    .m-cot .c1{display:flex;justify-content:space-between;align-items:center;color:var(--suave);font-size:14px;font-weight:600}
-    .m-cot .c2{font-size:18px;font-weight:800;margin:6px 0 4px}
-    .m-cot .c3{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;color:var(--suave);font-size:14px}
-    .m-cot .c3 b{color:var(--texto);font-size:19px;font-weight:800;white-space:nowrap}
-    .m-est{font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;background:var(--linea);color:var(--suave)}
-    .m-est.borrador{background:var(--ambar-f);color:var(--ambar)}.m-est.enviada{background:var(--tinte);color:var(--azul)}
-    .m-est.aceptada{background:var(--verde-f);color:var(--verde)}.m-est.rechazada{background:var(--rojo-f);color:var(--rojo)}
-    .m-cot-acc{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-    .m-cot-acc[hidden]{display:none}
 
-    /* buscador */
-    #cotizar .buscador{padding:14px}
+    /* resumen azul */
+    .m-resumen{background:var(--acento);color:var(--sobre);border-radius:26px;padding:22px 20px;margin-bottom:14px;position:relative;overflow:hidden}
+    .m-resumen::after{content:"";position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:color-mix(in srgb,var(--sobre) 16%,transparent)}
+    .m-resumen>*{position:relative;z-index:1}
+    .m-resumen .r-etq{opacity:.85;font-size:15px}
+    .m-resumen .r-total{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:2px 0 16px}
+    .m-barra{display:flex;height:9px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--sobre) 22%,transparent)}
+    .m-barra .mat{background:#f59e0b}.m-barra .mo{background:#93c5fd}
+    .m-leyenda{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px;font-size:14px}
+    .m-leyenda span{display:flex;align-items:center;gap:6px;opacity:.85;white-space:nowrap;font-size:13px}
+    .m-leyenda b{display:block;font-size:17px;margin-top:4px}
+    .m-leyenda .pt{width:10px;height:10px;border-radius:50%;flex:none}
+    .m-leyenda .gan{color:#86efac}
+
+    /* tarjetas de materiales y mano de obra */
+    .m-caja{background:var(--tarjeta);border-radius:26px;padding:4px 18px;margin-bottom:14px;box-shadow:var(--sombra)}
+    .m-caja-cab{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 12px;border-bottom:1px solid var(--linea)}
+    .m-caja-cab h3{margin:0;font-size:19px;font-weight:800;color:var(--texto)}.m-caja-cab span{color:var(--suave);font-size:13px}
+    .m-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--linea)}
+    .m-badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13px}
+    .m-badge.b-ambar{background:var(--ambar-f);color:var(--ambar)}.m-badge.b-azul{background:color-mix(in srgb,#6366f1 14%,var(--tarjeta));color:#4338ca}
+    .m-badge.b-verde{background:var(--verde-f);color:var(--verde)}.m-badge.b-gris{background:var(--linea);color:var(--suave)}
+    .m-nom{font-weight:700;font-size:16px;line-height:1.25;color:var(--texto);cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .m-det{color:var(--suave);font-size:14px;margin-top:3px}
+    .m-imp{font-weight:800;font-size:17px;margin-top:3px;color:var(--texto)}
+    .m-paso-cant{display:flex;align-items:center;background:var(--tinte);border-radius:16px}
+    .m-paso-cant button{width:38px;height:44px;border:0;background:none;font-size:24px;font-weight:700;color:var(--texto);cursor:pointer}
+    .m-paso-cant input{width:40px;border:0;background:none;text-align:center;font-weight:800;font-size:17px;padding:0;color:var(--texto)}
+    .m-agregar{display:block;width:100%;border:0;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--azul);padding:16px 0;text-align:left;cursor:pointer}
+    .m-vacio{padding:16px 0 4px;color:var(--suave)}
+    .m-edit{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--sutil);border-radius:16px;padding:12px}
+    .m-edit label{font-size:12px;color:var(--suave)}
+    .m-edit .ancho{grid-column:1/-1}
+    .m-edit textarea{min-height:60px}
+    .m-edit .acc{grid-column:1/-1;display:flex;justify-content:space-between}
+
+    /* buscador: se abre encima de todo con "Agregar material" */
+    body.buscando #cotizar .dos-col>.buscador{display:block;position:fixed;inset:0;z-index:30;border-radius:0;overflow:auto;margin:0;padding:calc(12px + env(safe-area-inset-top)) 16px 40px;box-shadow:none}
+    body.buscando{overflow:hidden}
+    body.buscando #aviso{z-index:45;bottom:24px}
+    .m-busc-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .m-busc-cab h2{margin:0;font-size:24px;font-weight:800;color:var(--texto)}
+    .m-busc-cab button{border:0;border-radius:14px;background:#f59e0b;color:#1d2330;font:inherit;font-weight:800;font-size:15px;padding:10px 18px;cursor:pointer}
     #cotizar .pestanas{border:0;padding:0;gap:6px;margin-bottom:14px}
     #cotizar .pestana{border:0;border-radius:999px;background:var(--sutil);padding:8px 14px;font-size:14px;color:var(--suave)}
     #cotizar .pestana.activa{background:var(--acento);color:var(--sobre)}
@@ -365,34 +339,71 @@
     .chip-tienda{flex:none;position:relative;border:1px solid var(--borde-2);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
     .chip-tienda input{position:absolute;opacity:0;width:0;height:0}
     .chip-tienda:has(input:checked){background:var(--tinte);border-color:transparent;color:var(--azul)}
-    .chip-tienda:has(input:focus-visible){outline:2px solid var(--foco)}
     .tiendas-fila .enlace{flex:none;font-size:13px}
-    .res .foto{border-radius:12px}
-    .bienvenida{text-align:center}
-    /* tarjeta del cliente */
-    #t-cliente #titulo-cot,#t-cliente #folio-cot,#t-cliente .fila>.fila>.btn{display:none}
-    #t-cliente>.fila:first-child{display:block}
-    #t-cliente>.fila:first-child::before{content:"Datos del cliente";font-size:18px;font-weight:800;display:block;margin-bottom:10px}
-    #t-cliente #estado-cot{width:100%!important}
-    #cotizar .col-cot table,#cotizar #nota-precios,#cotizar .col-cot h2{display:none}
-    #cotizar .col-cot .tarjeta::before{content:"Precio y notas";font-size:18px;font-weight:800;display:block;margin-bottom:4px}
-    /* editar un concepto en la lista */
-    .m-edit{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--sutil);border-radius:14px;padding:12px}
-    .m-edit label{font-size:12px;color:var(--suave)}
-    .m-edit .ancho{grid-column:1/-1}
-    .m-edit textarea{min-height:60px}
-    .m-edit .acc{grid-column:1/-1;display:flex;justify-content:space-between}
-    .m-nom::after{content:" · editar";font-weight:500;font-size:12px;color:var(--azul)}
-    .m-cots-tit{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-    .m-cots-tit h2{margin:0!important}
-    .m-cots-tit button{border:0;border-radius:14px;background:#f59e0b;color:#1d2330;font:inherit;font-weight:800;font-size:15px;padding:10px 14px;cursor:pointer}
-    #p-tiendas .atajos{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:12px -14px 0;padding:0 14px 4px;scrollbar-width:none}
+    #p-tiendas .atajos{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:12px -16px 0;padding:0 16px 4px;scrollbar-width:none}
     #p-tiendas .atajos[hidden]{display:none}
     #p-tiendas .atajo{flex:none;text-decoration:none;font-size:14px;font-weight:600;padding:9px 14px;border-radius:999px;background:var(--tinte);color:var(--azul)}
     #p-tiendas .atajo.popular{background:var(--tarjeta);border:1px solid var(--borde-2);color:var(--texto)}
     #p-tiendas .atajo.listo{background:var(--verde-f);border-color:var(--verde)}
     #p-tiendas .etq-atajos{flex:none;font-size:13px}
-    #cotizar .tarjeta{border:0;border-radius:22px;box-shadow:var(--sombra)}
+    .res .foto{border-radius:12px}
+
+    /* paso 2 */
+    #t-cliente #titulo-cot,#t-cliente #folio-cot,#t-cliente .fila>.fila>.btn{display:none}
+    #t-cliente>.fila:first-child{display:block}
+    #t-cliente>.fila:first-child::before{content:"Datos del cliente";font-size:19px;font-weight:800;display:block;margin-bottom:12px}
+    #t-cliente #estado-cot{width:100%!important}
+    #cotizar .col-cot table,#cotizar #nota-precios,#cotizar .col-cot h2{display:none}
+    #cotizar .col-cot .tarjeta::before{content:"Precio y notas";font-size:19px;font-weight:800;display:block;margin-bottom:6px}
+    .m-mas{display:flex!important;gap:10px;margin-top:14px}
+    .m-mas:empty{display:none!important}
+
+    /* barra de abajo, encima del menú */
+    #barra-cot.hay{bottom:calc(66px + env(safe-area-inset-bottom));padding:12px 16px;background:var(--tarjeta);border-top:1px solid var(--borde);box-shadow:0 -8px 20px rgba(16,24,40,.06)}
+    #barra-cot .m-total{display:flex;flex-direction:column;line-height:1.15}
+    #barra-cot .m-total span{font-size:14px;color:var(--suave)}#barra-cot .m-total b{font-size:24px;font-weight:800;color:var(--texto)}
+    .m-siguiente{flex:1;max-width:250px;border:0;border-radius:20px;background:#f59e0b;color:#1d2330;font:inherit;font-weight:800;font-size:18px;padding:17px;cursor:pointer;box-shadow:0 8px 18px color-mix(in srgb,#f59e0b 30%,transparent)}
+    .m-siguiente::after{content:"  ›";font-size:22px}
+    .m-acciones{display:none;flex:1;flex-direction:column;gap:10px}
+    .m-acciones button{flex:1;border:1px solid var(--borde-2);border-radius:16px;background:var(--tarjeta);color:var(--texto);font:inherit;font-weight:700;font-size:17px;padding:13px;cursor:pointer}
+    .m-acciones>div{display:flex;gap:10px}
+    .m-acciones .m-wa{display:flex;justify-content:center;align-items:center;gap:8px;background:#15803d;border-color:#15803d;color:#fff;font-size:19px;padding:16px;border-radius:20px}
+    body.paso-3 #barra-cot .m-total,body.paso-3 .m-siguiente{display:none}
+    body.paso-3 .m-acciones{display:flex}
+    body.en-cotizar #aviso{bottom:calc(160px + env(safe-area-inset-bottom))}
+
+    /* vista previa del PDF */
+    .m-hoja{background:#fff;color:#1d2330;border-radius:16px;overflow:hidden;box-shadow:var(--sombra);font-size:15px}
+    .m-hoja .h-cab{color:#fff;padding:18px;display:flex;justify-content:space-between;gap:10px}
+    .m-hoja .h-cab b{font-size:18px;display:block;line-height:1.25}.m-hoja .h-der{text-align:right;white-space:nowrap}.m-hoja .h-der b{color:#fbbf24;font-size:15px}
+    .m-hoja .h-cli{padding:16px 18px;border-bottom:1px solid #eef1f5}.m-hoja .h-cli b{font-size:18px;display:block;margin:2px 0}
+    .m-hoja .h-suave{color:#667085}
+    .m-hoja table{border-collapse:collapse;margin:0 18px;width:calc(100% - 36px)}
+    .m-hoja th{text-align:left;color:#475467;font-size:14px;padding:14px 0 8px;border-bottom:2px solid #dfe4ea;background:none}
+    .m-hoja td{padding:10px 0;border-bottom:1px solid #eef1f5;vertical-align:top}
+    .m-hoja .n{text-align:right;white-space:nowrap;padding-left:10px}
+    .m-hoja .h-tot{text-align:right;padding:14px 18px;line-height:1.75}.m-hoja .h-tot .g{font-size:21px;font-weight:800}
+    .m-hoja .h-notas{background:#f8fafc;padding:14px 18px;color:#667085;line-height:1.5}
+
+    /* mis cotizaciones */
+    #cotizaciones .m-cots{margin:0 -16px}
+    .m-cots-cab{background:var(--acento);color:var(--sobre);padding:calc(26px + env(safe-area-inset-top)) 20px 24px;border-radius:0 0 28px 28px}
+    .m-cots-cab h2{margin:0 0 18px;font-size:32px;font-weight:800;letter-spacing:-.02em;color:inherit}
+    .m-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .m-stats div{background:color-mix(in srgb,var(--sobre) 12%,transparent);border-radius:16px;padding:12px;font-size:14px}
+    .m-stats b{display:block;font-size:20px;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .m-filtros{display:flex;gap:8px;overflow-x:auto;padding:16px 20px;scrollbar-width:none}
+    .m-filtros button{flex:none;border:1px solid var(--borde-2);background:var(--tarjeta);color:var(--texto);border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+    .m-filtros button.activo{background:var(--acento);border-color:var(--acento);color:var(--sobre)}
+    #m-lista-cot{padding:0 20px}
+    .m-cot{background:var(--tarjeta);border-radius:22px;padding:18px;margin-bottom:12px;box-shadow:var(--sombra);cursor:pointer}
+    .m-cot .c1{display:flex;justify-content:space-between;align-items:center;color:var(--suave);font-size:14px;font-weight:600}
+    .m-cot .c2{font-size:19px;font-weight:800;margin:8px 0 6px;color:var(--texto)}
+    .m-cot .c3{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;color:var(--suave);font-size:15px}
+    .m-cot .c3 b{color:var(--texto);font-size:20px;font-weight:800;white-space:nowrap}
+    .m-est{font-size:14px;font-weight:700;padding:5px 12px;border-radius:10px;background:var(--linea);color:var(--suave)}
+    .m-est.borrador{background:var(--ambar-f);color:var(--ambar)}.m-est.enviada{background:color-mix(in srgb,#3b82f6 14%,var(--tarjeta));color:#1d4ed8}
+    .m-est.aceptada{background:var(--verde-f);color:var(--verde)}.m-est.rechazada{background:var(--rojo-f);color:var(--rojo)}
   }
   /* ---------- recuadros (Configuración > Apariencia) ---------- */
   html[data-recuadros="sombra"] .tarjeta{border-color:transparent;box-shadow:var(--sombra)}
@@ -513,26 +524,27 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
 <div id="cambios-dia"></div>
 <!-- ======================= COTIZAR ======================= -->
 <section id="cotizar" class="vista activa" data-paso="1">
-  <div class="m-cab solo-movil">
-    <button class="m-atras" aria-label="Atrás" onclick="atrasMovil()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div><h2 id="m-titulo">Tu cotización</h2><div class="m-sub" id="m-sub"></div></div>
-  </div>
-  <div class="m-pasos solo-movil" role="tablist">
-    <button data-ir="1" onclick="pasoMovil(1)"><i></i>1 Materiales</button>
-    <button data-ir="2" onclick="pasoMovil(2)"><i></i>2 Detalles</button>
-    <button data-ir="3" onclick="pasoMovil(3)"><i></i>3 PDF</button>
-  </div>
-  <div class="m-resumen solo-movil m-p1" id="m-resumen"></div>
-  <div class="m-caja solo-movil m-p1" id="m-materiales"></div>
-  <div class="m-pdf solo-movil m-p3" id="m-pdf">
+  <div class="m-top solo-movil">
+    <div class="m-cab">
+      <button class="m-atras" aria-label="Atrás" onclick="atrasMovil()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div><h2 id="m-titulo">Tu cotización</h2><div class="m-sub" id="m-sub"></div></div>
+    </div>
+    <div class="m-pasos" role="tablist">
+      <button data-ir="1" onclick="pasoMovil(1)"><i></i>1 Materiales</button>
+      <button data-ir="2" onclick="pasoMovil(2)"><i></i>2 Detalles</button>
+      <button data-ir="3" onclick="pasoMovil(3)"><i></i>3 PDF</button>
+    </div>
     <div class="m-pdf-op">
       <div class="m-colores" id="m-colores"></div>
       <div class="m-seg" id="m-iva">
         <button data-d="1" onclick="ivaMovil('1')">IVA aparte</button><button data-d="0" onclick="ivaMovil('0')">IVA incluido</button>
       </div>
     </div>
-    <div class="m-hoja" id="m-hoja"></div>
   </div>
+  <div class="m-resumen solo-movil m-p1" id="m-resumen"></div>
+  <div class="m-caja solo-movil m-p1" id="m-materiales"></div>
+  <div class="m-caja solo-movil m-p1" id="m-mano"></div>
+  <div class="m-pdf solo-movil m-p3" id="m-pdf"><div class="m-hoja" id="m-hoja"></div></div>
   <div class="tarjeta m-p2" id="t-cliente">
     <div class="fila" style="justify-content:space-between">
       <h2 id="titulo-cot" style="margin:0">Nueva cotización</h2>
@@ -557,6 +569,7 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
   <div class="dos-col">
     <!-- Buscador -->
     <div class="tarjeta buscador">
+      <div class="m-busc-cab"><h2>Agregar</h2><button onclick="cerrarBuscador()">Listo</button></div>
       <div class="pestanas" role="tablist">
         <button class="pestana activa" data-p="tiendas" role="tab">Tiendas</button>
         <button class="pestana" data-p="lista" role="tab">Lista de materiales</button>
@@ -644,7 +657,8 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
           <div class="totales" id="totales"></div>
         </div>
         <label style="margin-top:10px">Notas para el cliente<textarea id="c-notas" placeholder="Ej. No incluye retiro de escombro."></textarea></label>
-        <div class="fila" style="justify-content:flex-end;margin-top:12px">
+        <div class="m-mas solo-movil" id="m-mas"></div>
+        <div class="fila solo-escritorio" style="justify-content:flex-end;margin-top:12px">
           <button class="btn" onclick="compartirActual()">Compartir PDF</button>
           <button class="btn" onclick="guardar(true)">Guardar y ver PDF</button>
           <button class="btn prim" onclick="guardar(false)">Guardar</button>
@@ -657,7 +671,7 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
 <!-- ======================= COTIZACIONES ======================= -->
 <section id="cotizaciones" class="vista">
   <div class="m-cots solo-movil">
-    <div class="m-cots-cab"><div class="m-cots-tit"><h2>Mis cotizaciones</h2><button onclick="nuevaCotizacion();irA('cotizar')">+ Nueva</button></div><div class="m-stats" id="m-stats"></div></div>
+    <div class="m-cots-cab"><h2>Mis cotizaciones</h2><div class="m-stats" id="m-stats"></div></div>
     <div class="m-filtros" id="m-filtros"></div>
     <div id="m-lista-cot"></div>
   </div>
@@ -838,7 +852,7 @@ aplicarApariencia(leerApariencia(localStorage.getItem('apariencia')));
 </div>
 <div id="barra-cot">
   <div class="m-total"><span id="m-total-etq">Total</span><b id="barra-total"></b></div>
-  <button class="m-siguiente" id="m-siguiente" onclick="pasoMovil(PASO + 1)"></button>
+  <button class="m-siguiente" id="m-siguiente" onclick="pasoMovil(3)"></button>
   <div class="m-acciones">
     <button class="m-wa" onclick="enviarMovil()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7L4 20z"/></svg>Enviar por WhatsApp</button>
     <div><button onclick="descargarMovil()">Descargar</button><button onclick="guardar(false)">Guardar</button></div>
@@ -867,8 +881,9 @@ const desglosar = () => String(CFG.desglosar_iva) === '1';
 const redondearImporte = () => String(CFG.importe_redondeado) === '1';
 
 // ---------- navegación ----------
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => irA(b.dataset.vista));
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { if(b.dataset.vista === 'cotizar') entrarCotizar(); irA(b.dataset.vista); });
 function irA(v){
+  document.body.classList.remove('buscando');
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('activo', x.dataset.vista === v));
   document.querySelectorAll('.vista').forEach(x => x.classList.toggle('activa', x.id === v));
   if(v === 'cotizar') document.querySelectorAll('#partidas textarea').forEach(ajustarAlto);   // oculta no se puede medir
@@ -1715,7 +1730,7 @@ function datosCot(){
 async function guardarDatos(){
   const c = cotId ? await api('/api/cotizaciones/' + cotId, {method:'PUT', body: JSON.stringify(datosCot())})
                   : await api('/api/cotizaciones', {method:'POST', body: JSON.stringify(datosCot())});
-  cotId = c.id; mostrarFolio(c.folio); aviso('Cotización ' + c.folio + ' guardada'); cargarPopulares();
+  cotId = c.id; mostrarFolio(c.folio); marcarGuardado(); aviso('Cotización ' + c.folio + ' guardada'); cargarPopulares();
   return c;
 }
 const guardar = verPdf => sinRepetir(async () => {
@@ -1790,7 +1805,7 @@ function nuevaCotizacion(){
   cotId = null; partidas = []; mostrarFolio(null);
   ['#c-nombre','#c-tel','#c-correo','#c-dir','#c-obra','#c-notas'].forEach(s => $(s).value = '');
   $('#c-desc').value = 0; $('#c-anticipo').value = CFG.anticipo_pct || 50; $('#estado-cot').value = 'borrador';
-  pintarPartidas(); pasoMovil(1);
+  pintarPartidas(); GUARDADO = ''; pasoMovil(1);
 }
 async function abrirCotizacion(id){
   const c = await api('/api/cotizaciones/' + id);
@@ -1799,7 +1814,7 @@ async function abrirCotizacion(id){
   $('#c-dir').value = c.cliente_direccion; $('#c-obra').value = c.obra; $('#c-notas').value = c.notas;
   $('#c-desc').value = c.descuento_pct; $('#c-anticipo').value = c.anticipo_pct; $('#estado-cot').value = c.estado;
   partidas = c.partidas.map(p => ({producto_id: p.producto_id, descripcion: p.descripcion, unidad: p.unidad, cantidad: p.cantidad, costo: p.costo, precio_unitario: p.precio_unitario, tienda: p.tienda || ''}));
-  irA('cotizar'); pasoMovil(1); pintarPartidas();   // visible primero: el alto de la descripción se mide en pantalla
+  irA('cotizar'); pasoMovil(1); marcarGuardado(); pintarPartidas();   // visible primero: el alto de la descripción se mide en pantalla
 }
 
 // ---------- lista de cotizaciones ----------
@@ -1979,31 +1994,44 @@ async function guardarApariencia(){
   catch(e){ aviso('No se pudo guardar la apariencia: ' + e.message); }
 }
 
-// ---------- teléfono: cotización en 3 pasos ----------
-let PASO = 1, EDIT_I = -1;
-function editarMovil(i){ EDIT_I = EDIT_I === i ? -1 : i; pintarPartidas(); }
+// ---------- teléfono: cotización en pasos (diseño de César) ----------
+let PASO = 1, EDIT_I = -1, GUARDADO = '';
 const esMovil = () => matchMedia('(max-width:720px)').matches;
 const NOMBRES_TIENDA = {homedepot: 'Home Depot', comex: 'Comex', construrama: 'Construrama', costco: 'Costco'};
 const tiendaPartida = c => (tiendas.find(t => t.clave === c) || {}).nombre || NOMBRES_TIENDA[c]
   || (String(c || '').includes('|') ? String(c).split('|')[0] : c === 'manual' ? '' : (c || ''));
+const folioCorto = f => String(f || '').replace(/^([A-Za-z]+)-\d{4}-/, '$1-');   // COT-2026-0004 -> COT-0004
+// Guardado = lo que hay en pantalla es igual a lo último que se guardó o abrió.
+const huellaCot = () => JSON.stringify(datosCot());
+function marcarGuardado(){ GUARDADO = huellaCot(); subtituloMovil(); }
+const sinCambios = () => GUARDADO !== '' && huellaCot() === GUARDADO;
+// "Cotizar" del menú: si la cotización abierta ya está guardada, empieza una nueva; si no, sigue con la misma.
+function entrarCotizar(){
+  if($('#cotizar').classList.contains('activa')) return;
+  if(cotId && sinCambios()){ nuevaCotizacion(); }
+}
 function pasoMovil(n){
   PASO = Math.max(1, Math.min(3, n));
-  if(PASO > 1 && !partidas.length){ PASO = 1; aviso('Agrega al menos un concepto'); }
+  if(PASO === 3 && !partidas.length){ PASO = 1; aviso('Agrega al menos un concepto'); }
   $('#cotizar').dataset.paso = PASO;
   document.querySelectorAll('.m-pasos button').forEach(b => b.classList.toggle('hecho', +b.dataset.ir <= PASO));
   $('#m-titulo').textContent = PASO === 3 ? 'Vista previa del PDF' : 'Tu cotización';
-  $('#m-siguiente').textContent = PASO === 1 ? 'Detalles' : 'Generar PDF';
+  $('#m-siguiente').textContent = 'Generar PDF';
   if(PASO === 2) document.querySelectorAll('#partidas textarea').forEach(ajustarAlto);
   if(PASO === 3) pintarHoja();
   subtituloMovil(); barraCotizacion();
   if(esMovil()) scrollTo(0, 0);
 }
-function atrasMovil(){ if(PASO > 1) pasoMovil(PASO - 1); else irA('cotizaciones'); }
+function atrasMovil(){ if(PASO > 1) pasoMovil(PASO === 3 ? 1 : PASO - 1); else irA('cotizaciones'); }
 function subtituloMovil(){
   if(!$('#m-sub')) return;
-  const folio = $('#folio-cot').hidden ? '' : $('#folio-cot').textContent;
+  const folio = $('#folio-cot').hidden ? '' : folioCorto($('#folio-cot').textContent);
+  const estado = ESTADOS[$('#estado-cot').value] || '';
   $('#m-sub').textContent = PASO === 3 ? 'Así lo recibirá tu cliente'
-    : folio ? `${folio} · ${ESTADOS[$('#estado-cot').value] || ''}` : 'Nueva, sin guardar';
+    : !folio ? 'Nueva cotización' : `${folio} · ${estado}${sinCambios() ? ' guardado' : ', cambios sin guardar'}`;
+  const mas = $('#m-mas');
+  if(mas) mas.innerHTML = cotId ? `<button class="btn" onclick="duplicar(${cotId})">Duplicar</button>
+    <button class="btn peligro" onclick="borrarCot(${cotId}, '${esc($('#folio-cot').textContent)}')">Borrar cotización</button>` : '';
 }
 function tonoUnidad(u){
   u = quitarAcentos(u || '');
@@ -2021,11 +2049,29 @@ function cantidadMovil(i, delta, valor){
   const p = partidas[i]; if(!p) return;
   const c = valor !== undefined ? num(valor) : num(p.cantidad) + delta;
   if(c <= 0){
-    if(valor === undefined && confirm('¿Quitar "' + p.descripcion + '" de la cotización?')){ partidas.splice(i, 1); }
+    if(valor === undefined && confirm('¿Quitar "' + p.descripcion + '" de la cotización?')){ partidas.splice(i, 1); EDIT_I = -1; }
     pintarPartidas(); return;
   }
   p.cantidad = centavos(c);
   pintarPartidas();
+}
+function editarMovil(i){ EDIT_I = EDIT_I === i ? -1 : i; pintarPartidas(); }
+function itemMovil(p, i){
+  const {pu, imp} = importePartida(p), t = tiendaPartida(p.tienda);
+  return `<div class="m-item">
+    <div class="m-badge ${num(p.costo) ? tonoUnidad(p.unidad) : 'b-verde'}">${num(p.cantidad)}×</div>
+    <div><div class="m-nom" onclick="editarMovil(${i})">${esc(p.descripcion)}</div>
+      <div class="m-det">${t ? esc(t) + ' · ' : ''}${dinero(pu)} / ${esc(p.unidad)}</div>
+      <div class="m-imp">${dinero(imp)}</div></div>
+    <div class="m-paso-cant"><button aria-label="Menos" onclick="cantidadMovil(${i},-1)">−</button>
+      <input type="number" inputmode="decimal" aria-label="Cantidad" value="${num(p.cantidad)}" onchange="cantidadMovil(${i},0,this.value)">
+      <button aria-label="Más" onclick="cantidadMovil(${i},1)">+</button></div>
+    ${EDIT_I === i ? `<div class="m-edit">
+      <label class="ancho">Descripción<textarea onchange="partidas[${i}].descripcion=this.value.replace(/\\n/g,' ');pintarPartidas()">${esc(p.descripcion)}</textarea></label>
+      <label>Unidad<input value="${esc(p.unidad)}" onchange="partidas[${i}].unidad=this.value;pintarPartidas()"></label>
+      <label>Precio sin IVA<input type="number" inputmode="decimal" step="0.01" value="${p.precio_unitario}" onchange="partidas[${i}].precio_unitario=num(this.value);pintarPartidas()"></label>
+      <div class="acc"><button class="btn chico peligro" onclick="EDIT_I=-1;partidas.splice(${i},1);pintarPartidas()">Quitar</button>
+        <button class="btn chico prim" onclick="EDIT_I=-1;pintarPartidas()">Listo</button></div></div>` : ''}</div>`;
 }
 function pintarMovil(r){
   if(!$('#m-resumen')) return;
@@ -2036,28 +2082,22 @@ function pintarMovil(r){
     <div class="m-leyenda"><div><span><i class="pt" style="background:#f59e0b"></i>Materiales</span><b>${dinero(r.mat)}</b></div>
       <div><span><i class="pt" style="background:#93c5fd"></i>Mano de obra</span><b>${dinero(r.mo)}</b></div>
       <div><span>Ganancia</span><b class="gan">${dinero(r.ganancia)}</b></div></div>`;
-  $('#m-materiales').innerHTML = `<div class="m-caja-cab"><h3>Conceptos</h3><span>P. unitario ${r.d ? 'sin' : 'con'} IVA</span></div>` +
-    (cuantos ? partidas.map((p, i) => { const {pu, imp} = importePartida(p), t = tiendaPartida(p.tienda);
-      return `<div class="m-item">
-        <div class="m-badge ${num(p.costo) ? tonoUnidad(p.unidad) : 'b-verde'}">${num(p.cantidad)}×</div>
-        <div><div class="m-nom" onclick="editarMovil(${i})" title="Editar">${esc(p.descripcion)}</div>
-          <div class="m-det">${t ? esc(t) + ' · ' : ''}${dinero(pu)} / ${esc(p.unidad)}</div>
-          <div class="m-imp">${dinero(imp)}</div></div>
-        <div class="m-paso-cant"><button aria-label="Menos" onclick="cantidadMovil(${i},-1)">−</button>
-          <input type="number" inputmode="decimal" aria-label="Cantidad" value="${num(p.cantidad)}" onchange="cantidadMovil(${i},0,this.value)">
-          <button aria-label="Más" onclick="cantidadMovil(${i},1)">+</button></div>
-        ${EDIT_I === i ? `<div class="m-edit">
-          <label class="ancho">Descripción<textarea onchange="partidas[${i}].descripcion=this.value.replace(/\\n/g,' ');pintarPartidas()">${esc(p.descripcion)}</textarea></label>
-          <label>Unidad<input value="${esc(p.unidad)}" onchange="partidas[${i}].unidad=this.value;pintarPartidas()"></label>
-          <label>Precio sin IVA<input type="number" inputmode="decimal" step="0.01" value="${p.precio_unitario}" onchange="partidas[${i}].precio_unitario=num(this.value);pintarPartidas()"></label>
-          <div class="acc"><button class="btn chico peligro" onclick="EDIT_I=-1;partidas.splice(${i},1);pintarPartidas()">Quitar</button>
-            <button class="btn chico prim" onclick="EDIT_I=-1;pintarPartidas()">Listo</button></div></div>` : ''}</div>`; }).join('')
-    : '<div class="m-vacio">Toca uno de Agregar rápido o busca un material abajo.</div>');
+  const cab = t => `<div class="m-caja-cab"><h3>${t}</h3><span>P. unitario ${r.d ? 'sin' : 'con'} IVA</span></div>`;
+  const mats = partidas.map((p, i) => [p, i]).filter(([p]) => num(p.costo));
+  const mos = partidas.map((p, i) => [p, i]).filter(([p]) => !num(p.costo));
+  $('#m-materiales').innerHTML = cab('Materiales') + (mats.length ? mats.map(([p, i]) => itemMovil(p, i)).join('')
+      : '<div class="m-vacio">Todavía no hay materiales.</div>')
+    + '<button class="m-agregar" onclick="abrirBuscador(\'tiendas\')">+ Agregar material</button>';
+  $('#m-mano').innerHTML = cab('Mano de obra') + mos.map(([p, i]) => itemMovil(p, i)).join('')
+    + '<button class="m-agregar" onclick="abrirBuscador(\'manual\')">+ Agregar mano de obra</button>';
   $('#m-total-etq').textContent = r.d ? 'Total con IVA' : 'Total';
   $('#barra-total').textContent = dinero(r.total);
   if(PASO === 3) pintarHoja();
   subtituloMovil();
 }
+// El buscador se abre encima, como otra pantalla, y se cierra con "Listo".
+function abrirBuscador(p){ document.body.classList.add('buscando'); verPestana(p); }
+function cerrarBuscador(){ document.body.classList.remove('buscando'); scrollTo(0, 0); }
 // colores del PDF (los mismos que Configuración > Apariencia)
 const PDF_COLORES = [['Azul marino', ''], ['Verde', '#1f7a3d'], ['Grafito', '#374151'], ['Negro', '#111827']];
 const colorHoja = () => CFG.pdf_color || '#1f3a5f';
@@ -2067,7 +2107,8 @@ function pintarHoja(){
   const d = desglosar(), ivaP = iva(), R = ULTIMO;
   const hoy = new Date().toLocaleDateString('es-MX', {day: '2-digit', month: '2-digit', year: 'numeric'});
   const folio = $('#folio-cot').hidden ? 'Sin folio' : $('#folio-cot').textContent;
-  const notas = [$('#c-notas').value.trim(), CFG.vigencia_dias ? 'Vigencia ' + CFG.vigencia_dias + ' días.' : ''].filter(Boolean).join('\n');
+  const cond = String(CFG.condiciones || '').split('\n').filter(x => /anticipo/i.test(x)).join(' ');
+  const notas = [CFG.vigencia_dias ? `Vigencia ${CFG.vigencia_dias} días.` : '', cond, $('#c-notas').value.trim()].filter(Boolean).join(' ');
   $('#m-hoja').innerHTML = `<div class="h-cab" style="background:${colorHoja()}"><div><b>${esc(CFG.empresa_nombre || 'Mi empresa')}</b>${esc(CFG.empresa_direccion || '')}</div>
       <div class="h-der"><b>COTIZACIÓN</b><div>${esc(folio)}</div><div>${hoy}</div></div></div>
     <div class="h-cli"><span class="h-suave">Cliente</span><b>${esc($('#c-nombre').value || 'Sin nombre')}</b><span class="h-suave">${esc($('#c-obra').value)}</span></div>
@@ -2093,7 +2134,7 @@ const descargarMovil = () => sinRepetir(async () => {
   try{ descargarPdf((await guardarDatos()).id); }catch(e){ aviso('Error: ' + e.message); }
 });
 
-// ---------- teléfono: lista de cotizaciones ----------
+// ---------- teléfono: mis cotizaciones ----------
 let COTS = [], FILTRO_COT = 'todas';
 const ESTADOS = {borrador: 'Borrador', enviada: 'Enviada', aceptada: 'Aceptada', rechazada: 'Rechazada'};
 function pintarCotsMovil(){
@@ -2105,21 +2146,14 @@ function pintarCotsMovil(){
   const cuenta = e => COTS.filter(c => c.estado === e).length;
   $('#m-filtros').innerHTML = [['todas', 'Todas', COTS.length], ['borrador', 'Borrador', cuenta('borrador')], ['enviada', 'Enviadas', cuenta('enviada')],
       ['aceptada', 'Aceptadas', cuenta('aceptada')], ['rechazada', 'Rechazadas', cuenta('rechazada')]]
-    .filter(([k, , n]) => k === 'todas' || n)
     .map(([k, n, c]) => `<button class="${FILTRO_COT === k ? 'activo' : ''}" onclick="FILTRO_COT='${k}';pintarCotsMovil()">${n} · ${c}</button>`).join('');
   const lista = COTS.filter(c => FILTRO_COT === 'todas' || c.estado === FILTRO_COT);
   $('#m-lista-cot').innerHTML = lista.length ? lista.map(c => { const f = String(c.fecha || '').split('-');
-    return `<div class="m-cot" onclick="if(!event.target.closest('button'))abrirCotizacion(${c.id})">
-      <div class="c1"><span>${esc(c.folio)}${f.length === 3 ? ' · ' + f[2] + '/' + f[1] : ''}</span><span class="m-est ${esc(c.estado)}">${ESTADOS[c.estado] || esc(c.estado)}</span></div>
+    return `<div class="m-cot" onclick="abrirCotizacion(${c.id})">
+      <div class="c1"><span>${esc(folioCorto(c.folio))}${f.length === 3 ? ' · ' + f[2] + '/' + f[1] : ''}</span><span class="m-est ${esc(c.estado)}">${ESTADOS[c.estado] || esc(c.estado)}</span></div>
       <div class="c2">${esc(c.cliente_nombre || 'Sin nombre')}</div>
-      <div class="c3"><span>${esc(c.obra || '')}</span><b>${dinero(c.total)}</b></div>
-      <div class="m-cot-acc" hidden id="acc-${c.id}">
-        <button class="btn chico" onclick="window.open('/api/cotizaciones/${c.id}/pdf')">PDF</button>
-        <button class="btn chico" onclick="compartir(${c.id})">Compartir</button>
-        <button class="btn chico" onclick="duplicar(${c.id})">Duplicar</button>
-        <button class="btn chico peligro" onclick="borrarCot(${c.id}, '${esc(c.folio)}')">Borrar</button></div>
-      <button class="enlace" style="margin-top:8px" onclick="$('#acc-${c.id}').hidden=!$('#acc-${c.id}').hidden">Más opciones</button></div>`; }).join('')
-    : '<p class="vacio">Todavía no hay cotizaciones.</p>';
+      <div class="c3"><span>${esc(c.obra || '')}</span><b>${dinero(c.total)}</b></div></div>`; }).join('')
+    : '<p class="vacio">Todavía no hay cotizaciones. Toca Cotizar para hacer la primera.</p>';
 }
 
 // ---------- usar en el teléfono ----------
